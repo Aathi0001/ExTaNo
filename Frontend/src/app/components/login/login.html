@@ -1,0 +1,147 @@
+
+<div class="login-page">
+  <div class="login-layout">
+
+    <section class="login-intro">
+      <div class="intro-top">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M13 2L4 14H11L10 22L20 9H13L13 2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span>ExTaNo</span>
+      </div>
+
+      <div class="intro-content">
+        <span class="eyebrow">WELCOME BACK</span>
+        <h1>Your space.<br>Everything in place.</h1>
+        <p>Pick up where you left off. Your expenses, tasks and notes are right where you need them.</p>
+
+        <div class="intro-highlights">
+          <div class="highlight-item">
+            <span class="highlight-symbol">01</span>
+            <div>
+              <strong>Expenses</strong>
+              <small>Stay on top of your money</small>
+            </div>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-symbol">02</span>
+            <div>
+              <strong>Tasks</strong>
+              <small>Keep your day moving</small>
+            </div>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-symbol">03</span>
+            <div>
+              <strong>Notes</strong>
+              <small>Keep every thought organized</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="intro-bottom">
+        <span class="bottom-line"></span>
+        <span>One place for everything that matters.</span>
+      </div>
+
+      <div class="intro-orbit orbit-one"></div>
+      <div class="intro-orbit orbit-two"></div>
+      <div class="intro-orbit orbit-three"></div>
+    </section>
+
+    <section class="login-main">
+      <div class="login-card">
+
+        <div class="mobile-brand">
+          <div class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M13 2L4 14H11L10 22L20 9H13L13 2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span>ExTaNo</span>
+        </div>
+
+        <div class="login-heading">
+          <span class="eyebrow">YOUR PERSONAL ORGANIZER</span>
+          <h2>Sign in</h2>
+          <p>Welcome back! Enter your details to continue.</p>
+        </div>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+
+          <div class="form-group">
+            <label for="username">Username</label>
+            <div class="input-wrapper">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M5 21V19C5 15.686 7.686 13 11 13H13C16.314 13 19 15.686 19 19V21" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+              <input id="username" type="text" formControlName="username" placeholder="Enter your username" autocomplete="username" [class.invalid]="loginForm.controls.username.touched && loginForm.controls.username.invalid">
+            </div>
+            @if (loginForm.controls.username.touched && loginForm.controls.username.invalid) {
+              <small class="error-message">Please enter your username.</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-wrapper">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="4" y="10" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/>
+                <path d="M8 10V7A4 4 0 0 1 16 7V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+              <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Enter your password" autocomplete="current-password" [class.invalid]="loginForm.controls.password.touched && loginForm.controls.password.invalid">
+              <button type="button" class="visibility-button" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                @if (showPassword) {
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M3 3L21 21M10.6 10.6A2 2 0 0 0 13.4 13.4M9.9 5.2A10.8 10.8 0 0 1 12 5C17 5 21 12 21 12A15 15 0 0 1 17.7 16.1M6.2 6.2C4.1 7.7 3 12 3 12S7 19 12 19C13.4 19 14.7 18.7 15.8 18.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M3 12S7 5 12 5S21 12 21 12S17 19 12 19S3 12 3 12Z" stroke="currentColor" stroke-width="1.7"/>
+                    <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/>
+                  </svg>
+                }
+              </button>
+            </div>
+            @if (loginForm.controls.password.touched && loginForm.controls.password.invalid) {
+              <small class="error-message">Please enter your password.</small>
+            }
+          </div>
+
+          <div class="login-options">
+            <label class="remember-option">
+              <input type="checkbox" formControlName="rememberMe">
+              <span>Remember me</span>
+            </label>
+          </div>
+
+          @if (loginMessage) {
+            <div class="login-message" role="alert">{{ loginMessage }}</div>
+          }
+
+          <button type="submit" class="login-button" [disabled]="submitting">
+            <span>{{ submitting ? 'Signing in...' : 'Sign in' }}</span>
+            @if (!submitting) {
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M5 12H19M12 5L19 12L12 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            }
+          </button>
+
+        </form>
+
+        <div class="login-footer">
+          <span>Don't have an account?</span>
+          <a routerLink="/register">Create account</a>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+</div>
+

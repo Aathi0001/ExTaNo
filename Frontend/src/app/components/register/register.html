@@ -1,0 +1,252 @@
+<div class="register-page">
+  <div class="register-layout">
+
+    <!-- LEFT: BRANDING PANEL -->
+    <aside class="brand-panel">
+      <div class="brand-decoration decoration-one" aria-hidden="true"></div>
+      <div class="brand-decoration decoration-two" aria-hidden="true"></div>
+
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M13 2L4 14H11L10 22L20 9H13L13 2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>ExTaNo</h1>
+          <p>Expense · Tasks · Notes</p>
+        </div>
+      </div>
+
+      <div class="brand-content">
+        <span class="eyebrow">YOUR PERSONAL ORGANIZER</span>
+        <h2>Everything organized.<br><span>One place.</span></h2>
+        <p class="brand-description">Bring your expenses, tasks and notes together. Keep track of what matters, without the clutter.</p>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M3 10H21M7 15H11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div><h3>Expenses</h3><p>Track your money and transactions.</p></div>
+          </div>
+
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M9 6H20M9 12H20M9 18H20M4 6H4.01M4 12H4.01M4 18H4.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div><h3>Tasks</h3><p>Organize your daily activities.</p></div>
+          </div>
+
+          <div class="feature-item">
+            <div class="feature-icon">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M6 3H15L19 7V21H6V3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M14 3V8H19M9 12H16M9 16H16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div><h3>Notes</h3><p>Keep important thoughts in one place.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="brand-bottom">
+        <p class="brand-footer">A simpler way to stay organized.</p>
+        <div class="brand-indicators" aria-label="ExTaNo features">
+          <span><i></i>Expenses</span>
+          <span><i></i>Tasks</span>
+          <span><i></i>Notes</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT: REGISTRATION -->
+    <main class="form-panel">
+      <div class="register-card">
+
+        <div class="mobile-brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M13 2L4 14H11L10 22L20 9H13L13 2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div><h1>ExTaNo</h1><p>Expense · Tasks · Notes</p></div>
+        </div>
+
+        <div class="register-heading">
+          <span class="step-label">STEP {{ currentStep }} OF 3</span>
+
+          @if (currentStep === 1) {
+            <h2>Create your account</h2>
+            <p>Let's start with your personal details.</p>
+          } @else if (currentStep === 2) {
+            <h2>Choose a username</h2>
+            <p>This will be your unique identity on ExTaNo.</p>
+          } @else {
+            <h2>Secure your account</h2>
+            <p>Create a password to protect your account.</p>
+          }
+        </div>
+
+        <div class="progress-section">
+          <div class="progress-track">
+            <div class="progress-fill" [style.width.%]="(currentStep / 3) * 100"></div>
+          </div>
+          <div class="progress-labels">
+            <span [class.active]="currentStep >= 1">Personal</span>
+            <span [class.active]="currentStep >= 2">Username</span>
+            <span [class.active]="currentStep >= 3">Security</span>
+          </div>
+        </div>
+
+        <form [formGroup]="registerForm" (ngSubmit)="onRegister()">
+
+          <!-- STEP 1 -->
+          @if (currentStep === 1) {
+            <div class="step-content">
+              <div class="form-group">
+                <label for="full_name">Full name</label>
+                <input id="full_name" type="text" formControlName="full_name" placeholder="Enter your full name" autocomplete="name" [class.invalid]="registerForm.controls.full_name.touched && registerForm.controls.full_name.invalid"/>
+
+                @if (registerForm.controls.full_name.touched && registerForm.controls.full_name.hasError('required')) {
+                  <span class="error-message">Full name is required.</span>
+                } @else if (registerForm.controls.full_name.touched && registerForm.controls.full_name.hasError('minlength')) {
+                  <span class="error-message">Name must contain at least 2 characters.</span>
+                } @else if (registerForm.controls.full_name.touched && registerForm.controls.full_name.hasError('maxlength')) {
+                  <span class="error-message">Name cannot exceed 150 characters.</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label for="email">Email address</label>
+                <input id="email" type="email" formControlName="email" placeholder="Enter your email address" autocomplete="email" [class.invalid]="registerForm.controls.email.touched && registerForm.controls.email.invalid"/>
+
+                @if (registerForm.controls.email.touched && registerForm.controls.email.hasError('required')) {
+                  <span class="error-message">Email address is required.</span>
+                } @else if (registerForm.controls.email.touched && registerForm.controls.email.hasError('email')) {
+                  <span class="error-message">Enter a valid email address.</span>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- STEP 2 -->
+          @if (currentStep === 2) {
+            <div class="step-content">
+              <div class="form-group">
+                <label for="username">Username</label>
+                <div class="username-field">
+                  <input id="username" type="text" formControlName="username" placeholder="Choose a username" autocomplete="username" [class.invalid]="registerForm.controls.username.touched && registerForm.controls.username.invalid"/>
+                  <button type="button" class="check-button" (click)="checkUsername()" [disabled]="checkingUsername">
+                    {{ checkingUsername ? 'Checking...' : 'Check' }}
+                  </button>
+                </div>
+
+                @if (registerForm.controls.username.touched && registerForm.controls.username.hasError('required')) {
+                  <span class="error-message">Username is required.</span>
+                } @else if (registerForm.controls.username.touched && (registerForm.controls.username.hasError('minlength') || registerForm.controls.username.hasError('maxlength'))) {
+                  <span class="error-message">Username must contain 3–100 characters.</span>
+                }
+
+                @if (usernameMessage) {
+                  <div class="username-message" [class.success]="usernameAvailable === true" [class.error]="usernameAvailable === false" [class.neutral]="usernameAvailable === null">
+                    @if (usernameAvailable === true) {
+                      <svg viewBox="0 0 20 20" fill="none"><path d="M4 10L8 14L16 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    } @else if (usernameAvailable === false) {
+                      <svg viewBox="0 0 20 20" fill="none"><path d="M10 6V10M10 14H10.01M3 10A7 7 0 1 0 17 10A7 7 0 1 0 3 10Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    }
+                    <span>{{ usernameMessage }}</span>
+                  </div>
+                }
+
+                <p class="field-hint">You can use this username to identify your account.</p>
+              </div>
+            </div>
+          }
+
+          <!-- STEP 3 -->
+          @if (currentStep === 3) {
+            <div class="step-content">
+              <div class="form-group">
+                <label for="password">Password</label>
+                <div class="password-field">
+                  <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="Create a password" autocomplete="new-password" [class.invalid]="registerForm.controls.password.touched && registerForm.controls.password.invalid"/>
+                  <button type="button" class="visibility-button" (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+                    @if (showPassword) {
+                      <svg viewBox="0 0 24 24" fill="none"><path d="M3 3L21 21M10.6 10.6A2 2 0 0 0 13.4 13.4M9.9 5.2A10.8 10.8 0 0 1 12 5C17 5 20.5 9.5 21 12C20.7 13.2 20 14.3 19 15.3M6.2 6.2C4.3 7.4 3.3 9.5 3 12C3.5 14.5 7 19 12 19C13.3 19 14.5 18.7 15.6 18.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    } @else {
+                      <svg viewBox="0 0 24 24" fill="none"><path d="M3 12C3.5 9.5 7 5 12 5S20.5 9.5 21 12C20.5 14.5 17 19 12 19S3.5 14.5 3 12Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg>
+                    }
+                  </button>
+                </div>
+
+                @if (registerForm.controls.password.touched && registerForm.controls.password.hasError('required')) {
+                  <span class="error-message">Password is required.</span>
+                } @else if (registerForm.controls.password.touched && registerForm.controls.password.hasError('minlength')) {
+                  <span class="error-message">Password must contain at least 8 characters.</span>
+                } @else if (registerForm.controls.password.touched && registerForm.controls.password.hasError('maxlength')) {
+                  <span class="error-message">Password cannot exceed 128 characters.</span>
+                }
+                <p class="field-hint">Use at least 8 characters.</p>
+              </div>
+
+              <div class="form-group">
+                <label for="confirmPassword">Confirm password</label>
+                <div class="password-field">
+                  <input id="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'" formControlName="confirmPassword" placeholder="Re-enter your password" autocomplete="new-password" [class.invalid]="registerForm.controls.confirmPassword.touched && (registerForm.controls.confirmPassword.invalid || registerForm.hasError('passwordMismatch'))"/>
+                  <button type="button" class="visibility-button" (click)="showConfirmPassword = !showConfirmPassword" [attr.aria-label]="showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'">
+                    @if (showConfirmPassword) {
+                      <svg viewBox="0 0 24 24" fill="none"><path d="M3 3L21 21M10.6 10.6A2 2 0 0 0 13.4 13.4M9.9 5.2A10.8 10.8 0 0 1 12 5C17 5 20.5 9.5 21 12C20.7 13.2 20 14.3 19 15.3M6.2 6.2C4.3 7.4 3.3 9.5 3 12C3.5 14.5 7 19 12 19C13.3 19 14.5 18.7 15.6 18.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    } @else {
+                      <svg viewBox="0 0 24 24" fill="none"><path d="M3 12C3.5 9.5 7 5 12 5S20.5 9.5 21 12C20.5 14.5 17 19 12 19S3.5 14.5 3 12Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg>
+                    }
+                  </button>
+                </div>
+
+                @if (registerForm.controls.confirmPassword.touched && registerForm.controls.confirmPassword.hasError('required')) {
+                  <span class="error-message">Please confirm your password.</span>
+                } @else if (registerForm.controls.confirmPassword.touched && registerForm.hasError('passwordMismatch')) {
+                  <span class="error-message">Passwords do not match.</span>
+                }
+              </div>
+            </div>
+          }
+
+          @if (registerMessage) {
+            <div class="register-message" role="alert">{{ registerMessage }}</div>
+          }
+
+          <div class="form-actions">
+            @if (currentStep > 1) {
+              <button type="button" class="back-button" (click)="previousStep()" [disabled]="submitting">Back</button>
+            }
+
+            @if (currentStep < 3) {
+              <button type="button" class="primary-button" (click)="nextStep()" [disabled]="checkingUsername">
+                Continue
+                <svg viewBox="0 0 20 20" fill="none"><path d="M4 10H16M11 5L16 10L11 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            } @else {
+              <button type="submit" class="primary-button" [disabled]="submitting || usernameAvailable !== true">
+                {{ submitting ? 'Creating account...' : 'Create account' }}
+                @if (!submitting) {
+                  <svg viewBox="0 0 20 20" fill="none"><path d="M4 10H16M11 5L16 10L11 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                }
+              </button>
+            }
+          </div>
+        </form>
+
+        <div class="register-footer">
+          <span>Already have an account?</span>
+          <a routerLink="/login">Sign in</a>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

@@ -1,0 +1,717 @@
+@use '../../../variable' as *;
+
+:host {
+  display: block;
+  min-height: 100%;
+}
+
+.register-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-5;
+  background: $bg-primary;
+  color: $text-primary;
+  font-family: $font-primary;
+}
+
+.register-layout {
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  justify-content: center;
+}
+
+.brand-panel {
+  display: none;
+}
+
+.form-panel {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.register-card {
+  width: 100%;
+  padding: $spacing-6;
+  background: $bg-secondary;
+  border: $border-width-thin solid $border;
+  border-radius: $radius-2xl;
+  box-shadow: $shadow-lg;
+}
+
+// BRAND
+
+.brand {
+  display: flex;
+  align-items: center;
+  margin-top: $spacing-8;
+  gap: $spacing-3;
+}
+
+.brand-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $text-inverse;
+  background: $primary;
+  border-radius: $radius-lg;
+
+  svg {
+    width: 25px;
+    height: 25px;
+  }
+}
+
+.brand h1 {
+  margin: 0;
+  color: $text-primary;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+}
+
+.brand p {
+  margin: $spacing-1 0 0;
+  color: $text-secondary;
+  font-size: $font-size-xs;
+}
+
+.mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  margin-bottom: $spacing-8;
+}
+
+// HEADING
+
+.register-heading {
+  margin-bottom: $spacing-6;
+
+  .step-label {
+    display: inline-block;
+    margin-bottom: $spacing-2;
+    color: $primary;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    letter-spacing: 0.08em;
+  }
+
+  h2 {
+    margin: 0;
+    color: $text-primary;
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-semibold;
+    line-height: $line-height-tight;
+  }
+
+  p {
+    margin: $spacing-2 0 0;
+    color: $text-secondary;
+    font-size: $font-size-sm;
+    line-height: $line-height-normal;
+  }
+}
+
+// PROGRESS
+
+.progress-section {
+  margin-bottom: $spacing-8;
+}
+
+.progress-track {
+  height: 5px;
+  overflow: hidden;
+  background: $bg-surface;
+  border-radius: $radius-full;
+}
+
+.progress-fill {
+  height: 100%;
+  background: $primary;
+  border-radius: $radius-full;
+  transition: width $transition-normal;
+}
+
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: $spacing-2;
+
+  span {
+    color: $text-muted;
+    font-size: $font-size-xs;
+
+    &.active {
+      color: $primary;
+      font-weight: $font-weight-medium;
+    }
+  }
+}
+
+// FORM
+
+.step-content {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-5;
+  animation: step-enter $transition-normal;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+
+  label {
+    color: $text-primary;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+  }
+
+  input {
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    padding: 0 $spacing-4;
+    color: $text-primary;
+    background: $bg-input;
+    border: $border-width-thin solid $border;
+    border-radius: $radius-md;
+    outline: none;
+    font-family: inherit;
+    font-size: $font-size-sm;
+    transition: border-color $transition-fast, box-shadow $transition-fast;
+
+    &::placeholder {
+      color: $text-muted;
+    }
+
+    &:focus {
+      border-color: $border-focus;
+      box-shadow: 0 0 0 3px rgba(230, 244, 99, 0.08);
+    }
+
+    &.invalid {
+      border-color: $border-error;
+    }
+  }
+}
+
+.error-message {
+  color: $danger;
+  font-size: $font-size-xs;
+  line-height: $line-height-normal;
+}
+
+.field-hint {
+  margin: 0;
+  color: $text-muted;
+  font-size: $font-size-xs;
+  line-height: $line-height-normal;
+}
+
+// USERNAME
+
+.username-field {
+  display: flex;
+  gap: $spacing-2;
+
+  input {
+    flex: 1;
+  }
+}
+
+.check-button {
+  min-width: 82px;
+  padding: 0 $spacing-3;
+  color: $primary;
+  background: $bg-surface;
+  border: $border-width-thin solid $border;
+  border-radius: $radius-md;
+  font-family: inherit;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: $bg-card;
+    border-color: $primary;
+  }
+
+  &:disabled {
+    opacity: $opacity-disabled;
+    cursor: not-allowed;
+  }
+}
+
+.username-message {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-2;
+  font-size: $font-size-xs;
+  line-height: $line-height-normal;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  &.success { color: $success; }
+  &.error { color: $danger; }
+  &.neutral { color: $text-secondary; }
+}
+
+// PASSWORD
+
+.password-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  input {
+    padding-right: 48px;
+  }
+}
+
+.visibility-button {
+  position: absolute;
+  right: $spacing-2;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: $text-secondary;
+  background: transparent;
+  border: none;
+  border-radius: $radius-sm;
+  cursor: pointer;
+
+  &:hover {
+    color: $text-primary;
+    background: $bg-surface;
+  }
+
+  svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+// GENERAL MESSAGE
+
+.register-message {
+  margin: $spacing-4 0 0;
+  padding: $spacing-3;
+  color: $danger;
+  background: rgba(239, 68, 68, 0.08);
+  border: $border-width-thin solid rgba(239, 68, 68, 0.2);
+  border-radius: $radius-md;
+  font-size: $font-size-xs;
+  line-height: $line-height-normal;
+}
+
+// ACTIONS
+
+.form-actions {
+  display: flex;
+  gap: $spacing-3;
+  margin-top: $spacing-8;
+}
+
+.primary-button,
+.back-button {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-2;
+  padding: 0 $spacing-5;
+  border-radius: $radius-md;
+  font-family: inherit;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  cursor: pointer;
+  transition: background $transition-fast, border-color $transition-fast;
+
+  &:disabled {
+    opacity: $opacity-disabled;
+    cursor: not-allowed;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.primary-button {
+  flex: 1;
+  color: $text-inverse;
+  background: $primary;
+  border: $border-width-thin solid $primary;
+
+  &:hover:not(:disabled) {
+    background: $primary-hover;
+    border-color: $primary-hover;
+  }
+
+  &:active:not(:disabled) {
+    background: $primary-active;
+  }
+}
+
+.back-button {
+  min-width: 90px;
+  color: $text-primary;
+  background: transparent;
+  border: $border-width-thin solid $border;
+
+  &:hover:not(:disabled) {
+    background: $bg-surface;
+    border-color: $border-light;
+  }
+}
+
+// FOOTER
+
+.register-footer {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: $spacing-1;
+  margin-top: $spacing-8;
+  padding-top: $spacing-5;
+  border-top: $border-width-thin solid $border;
+  font-size: $font-size-sm;
+
+  span { color: $text-secondary; }
+
+  a {
+    color: $primary;
+    font-weight: $font-weight-medium;
+    text-decoration: none;
+
+    &:hover {
+      color: $primary-hover;
+      text-decoration: underline;
+    }
+  }
+}
+
+// ANIMATION
+
+@keyframes step-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+// TABLET PORTRAIT
+
+@media (min-width: $breakpoint-md) {
+  .register-page {
+    padding: $spacing-8;
+  }
+
+  .register-card {
+    padding: $spacing-8;
+  }
+}
+
+// DESKTOP AND LANDSCAPE TABLET
+
+@media (min-width: $breakpoint-lg) and (orientation: landscape) {
+  .register-page {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100svh;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    align-items: stretch;
+  }
+
+  .register-layout {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    overflow: hidden;
+    background: $bg-primary;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .brand-panel {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    padding: clamp(28px, 4vw, 64px);
+    background: $bg-primary;
+    border-right: $border-width-thin solid $border;
+  }
+
+  .brand-decoration {
+    position: absolute;
+    z-index: -1;
+    border: $border-width-thin solid $border-light;
+    border-radius: $radius-full;
+    opacity: 0.45;
+    pointer-events: none;
+  }
+
+  .decoration-one {
+    width: 300px;
+    height: 300px;
+    top: 22%;
+    right: -180px;
+  }
+
+  .decoration-two {
+    width: 440px;
+    height: 440px;
+    top: 14%;
+    right: -250px;
+  }
+
+  .brand,
+  .brand-content,
+  .brand-bottom {
+    position: relative;
+    z-index: 1;
+  }
+
+  .brand-content {
+    max-width: 440px;
+    margin: auto 0;
+    padding: $spacing-10 0;
+
+    .eyebrow {
+      color: $primary;
+      font-size: $font-size-xs;
+      font-weight: $font-weight-semibold;
+      letter-spacing: 0.12em;
+    }
+
+    h2 {
+      margin: $spacing-4 0;
+      color: $text-primary;
+      font-size: clamp(2rem, 3.5vw, 3.25rem);
+      font-weight: $font-weight-bold;
+      line-height: $line-height-tight;
+
+      span { color: $primary; }
+    }
+
+    .brand-description {
+      max-width: 390px;
+      color: $text-secondary;
+      font-size: $font-size-base;
+      line-height: $line-height-relaxed;
+    }
+  }
+
+  .feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-6;
+    margin-top: $spacing-10;
+  }
+
+  .feature-item {
+    display: flex;
+    align-items: center;
+    gap: $spacing-4;
+
+    h3 {
+      margin: 0;
+      color: $text-primary;
+      font-size: $font-size-sm;
+      font-weight: $font-weight-semibold;
+    }
+
+    p {
+      margin: $spacing-1 0 0;
+      color: $text-secondary;
+      font-size: $font-size-xs;
+    }
+  }
+
+  .feature-icon {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $primary;
+    background: $bg-card;
+    border: $border-width-thin solid $border;
+    border-radius: $radius-md;
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  .brand-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-4;
+  }
+
+  .brand-footer {
+    margin: 0;
+    color: $text-muted;
+    font-size: $font-size-xs;
+  }
+
+  .brand-indicators {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-5;
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: $spacing-2;
+      color: $text-secondary;
+      font-size: $font-size-xs;
+      font-weight: $font-weight-medium;
+    }
+
+    i {
+      width: 6px;
+      height: 6px;
+      flex: 0 0 6px;
+      background: $primary;
+      border-radius: $radius-full;
+    }
+  }
+
+  .form-panel {
+    min-width: 0;
+    min-height: 0;
+    max-width: none;
+    overflow: hidden;
+    padding: clamp(20px, 3vh, 40px);
+    background: $bg-secondary;
+  }
+
+  .register-card {
+    width: 100%;
+    max-width: 440px;
+    max-height: 100%;
+    padding: clamp(16px, 2.5vh, 32px);
+    overflow: hidden;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .mobile-brand {
+    display: none;
+  }
+}
+
+// SHORT LANDSCAPE SCREENS
+
+@media (min-width: $breakpoint-lg) and (orientation: landscape) and (max-height: 700px) {
+  .brand-panel {
+    padding: $spacing-6;
+  }
+
+  .brand-content {
+    padding: $spacing-3 0;
+
+    h2 { font-size: $font-size-2xl; }
+  }
+
+  .feature-list {
+    gap: $spacing-3;
+    margin-top: $spacing-4;
+  }
+
+  .brand-bottom {
+    gap: $spacing-2;
+  }
+
+  .form-panel {
+    padding: $spacing-4;
+  }
+
+  .register-card {
+    padding: $spacing-2;
+  }
+
+  .register-heading,
+  .progress-section {
+    margin-bottom: $spacing-3;
+  }
+
+  .form-actions {
+    margin-top: $spacing-4;
+  }
+
+  .register-footer {
+    margin-top: $spacing-4;
+    padding-top: $spacing-3;
+  }
+}
+
+// SMALL MOBILE
+
+@media (max-width: $breakpoint-sm) {
+  .register-page {
+    align-items: flex-start;
+    padding: $spacing-4;
+  }
+
+  .register-card {
+    padding: $spacing-5;
+    border-radius: $radius-xl;
+  }
+
+  .register-heading h2 {
+    font-size: $font-size-xl;
+  }
+
+  .form-actions {
+    margin-top: $spacing-6;
+  }
+}
+
+// ACCESSIBILITY
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
