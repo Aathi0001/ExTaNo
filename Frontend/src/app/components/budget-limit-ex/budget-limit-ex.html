@@ -1,0 +1,341 @@
+<div class="budget-page">
+
+  <!-- PAGE HEADER -->
+  <header class="budget-header">
+    <div class="header-left">
+      <button class="icon-button" type="button" (click)="selectedBudget ? closeDetails() : showForm ? closeForm() : back.emit()">
+        <span class="material-symbols-rounded">arrow_back</span>
+      </button>
+      <div>
+        <span class="eyebrow">EXPENSE MANAGEMENT</span>
+        <h2>{{ selectedBudget ? 'Budget Overview' : showForm ? (editingBudgetId ? 'Edit Budget' : 'New Budget') : 'Budget Limits' }}</h2>
+        <p>{{ selectedBudget ? 'Review your budget and allocations' : showForm ? 'Create a spending plan that works for you' : 'Plan your spending. Stay in control.' }}</p>
+      </div>
+    </div>
+
+    <button class="header-add-button" type="button" *ngIf="!selectedBudget && !showForm" (click)="openCreateForm()">
+      <span class="material-symbols-rounded">add</span>
+      <span>New Budget</span>
+    </button>
+  </header>
+
+  <!-- ALERTS -->
+  <div class="alert alert-error" *ngIf="errorMessage">
+    <span class="material-symbols-rounded">error</span>
+    <span>{{ errorMessage }}</span>
+    <button type="button" (click)="clearMessages()"><span class="material-symbols-rounded">close</span></button>
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage">
+    <span class="material-symbols-rounded">check_circle</span>
+    <span>{{ successMessage }}</span>
+    <button type="button" (click)="clearMessages()"><span class="material-symbols-rounded">close</span></button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <ng-container *ngIf="!selectedBudget && !showForm">
+
+    <section class="overview-grid">
+      <div class="overview-card overview-primary">
+        <div class="overview-top">
+          <span class="overview-label">Combined Budget Limits</span>
+          <span class="overview-icon"><span class="material-symbols-rounded">account_balance_wallet</span></span>
+        </div>
+        <h3>₹{{ totalBudgetAmount | number:'1.0-0' }}</h3>
+        <span class="overview-foot">Across {{ budgets.length }} individual budgets</span>
+        <div class="overview-decoration"></div>
+      </div>
+
+      <div class="overview-card">
+        <div class="overview-top">
+          <span class="overview-label">Active Budgets</span>
+          <span class="overview-icon green"><span class="material-symbols-rounded">verified</span></span>
+        </div>
+        <h3>{{ activeBudgetCount }}</h3>
+        <span class="overview-foot">Currently enabled</span>
+      </div>
+
+      <div class="overview-card">
+        <div class="overview-top">
+          <span class="overview-label">Category Allocations</span>
+          <span class="overview-icon purple"><span class="material-symbols-rounded">pie_chart</span></span>
+        </div>
+        <h3>₹{{ totalAllocatedAmount | number:'1.0-0' }}</h3>
+        <span class="overview-foot">Assigned across all budgets</span>
+      </div>
+    </section>
+
+    <section class="budget-content">
+      <div class="content-heading">
+        <div>
+          <span class="eyebrow">YOUR FINANCIAL PLAN</span>
+          <h3>Your Budgets <span class="count-badge">{{ budgets.length }}</span></h3>
+          <p>Each budget is managed independently.</p>
+        </div>
+        <button class="mobile-add-button" type="button" (click)="openCreateForm()">
+          <span class="material-symbols-rounded">add</span>
+          Add Budget
+        </button>
+      </div>
+
+      <div class="loading-state" *ngIf="loading">
+        <span class="material-symbols-rounded spinning">progress_activity</span>
+        <p>Loading your budgets...</p>
+      </div>
+
+      <div class="empty-state" *ngIf="!loading && budgets.length === 0">
+        <div class="empty-icon"><span class="material-symbols-rounded">savings</span></div>
+        <h3>Start building your budget plan</h3>
+        <p>Create individual budgets for groceries, travel, shopping and other expenses.</p>
+        <button class="primary-button" type="button" (click)="openCreateForm()">
+          <span class="material-symbols-rounded">add</span>
+          Create your first budget
+        </button>
+      </div>
+
+      <div class="budget-grid" *ngIf="!loading && budgets.length > 0">
+        <button class="budget-card" type="button" *ngFor="let budget of budgets; let i = index" (click)="openDetails(budget)">
+          <div class="budget-card-top">
+            <div class="budget-symbol" [class.symbol-purple]="i % 3 === 1" [class.symbol-orange]="i % 3 === 2">
+              <span class="material-symbols-rounded">{{ i % 3 === 0 ? 'savings' : i % 3 === 1 ? 'wallet' : 'payments' }}</span>
+            </div>
+            <span class="status-label" [class.status-inactive]="!budget.is_active">
+              <span class="status-dot"></span>
+              {{ budget.is_active ? 'Active' : 'Inactive' }}
+            </span>
+          </div>
+
+          <div class="budget-card-title">
+            <h4>{{ budget.name }}</h4>
+            <span class="material-symbols-rounded card-arrow">north_east</span>
+          </div>
+
+          <div class="budget-value">
+            <span class="currency-label">BUDGET LIMIT</span>
+            <strong>₹{{ budget.amount | number:'1.2-2' }}</strong>
+          </div>
+
+          <div class="allocation-block">
+            <div class="allocation-heading">
+              <span>Category allocation</span>
+              <strong>{{ getAllocationPercent(budget) }}%</strong>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" [style.width.%]="getAllocationPercent(budget)"></div>
+            </div>
+            <div class="allocation-foot">
+              <span>₹{{ getAllocatedAmount(budget) | number:'1.0-0' }} allocated</span>
+              <span>₹{{ getUnallocatedAmount(budget) | number:'1.0-0' }} unallocated</span>
+            </div>
+          </div>
+
+          <div class="budget-card-footer">
+            <span><span class="material-symbols-rounded">calendar_month</span>{{ getPeriodLabel(budget.period_type) }}</span>
+            <span><span class="material-symbols-rounded">category</span>{{ budget.categories.length }} categories</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <p class="dashboard-note" *ngIf="budgets.length > 0">
+      <span class="material-symbols-rounded">info</span>
+      Allocation indicates how much of each budget has been assigned to categories. Spending progress will appear when transactions are connected.
+    </p>
+  </ng-container>
+
+  <!-- BUDGET DETAILS -->
+  <ng-container *ngIf="selectedBudget && !showForm">
+    <section class="details-layout">
+
+      <div class="details-main">
+        <div class="detail-hero">
+          <div class="detail-hero-top">
+            <div class="budget-symbol large-symbol">
+              <span class="material-symbols-rounded">savings</span>
+            </div>
+            <span class="status-label" [class.status-inactive]="!selectedBudget.is_active">
+              <span class="status-dot"></span>
+              {{ selectedBudget.is_active ? 'Active Budget' : 'Inactive Budget' }}
+            </span>
+          </div>
+
+          <span class="currency-label">TOTAL BUDGET LIMIT</span>
+          <h1>₹{{ selectedBudget.amount | number:'1.2-2' }}</h1>
+          <h3>{{ selectedBudget.name }}</h3>
+          <p>{{ selectedBudget.description || 'No description added for this budget.' }}</p>
+
+          <div class="hero-divider"></div>
+
+          <div class="hero-stats">
+            <div>
+              <span>Allocated</span>
+              <strong>₹{{ getAllocatedAmount(selectedBudget) | number:'1.2-2' }}</strong>
+            </div>
+            <div>
+              <span>Unallocated</span>
+              <strong>₹{{ getUnallocatedAmount(selectedBudget) | number:'1.2-2' }}</strong>
+            </div>
+            <div>
+              <span>Categories</span>
+              <strong>{{ selectedBudget.categories.length }}</strong>
+            </div>
+          </div>
+
+          <div class="detail-progress">
+            <div class="allocation-heading">
+              <span>Category allocation level</span>
+              <strong>{{ getAllocationPercent(selectedBudget) }}%</strong>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" [style.width.%]="getAllocationPercent(selectedBudget)"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">BREAKDOWN</span>
+              <h3>Category Allocations</h3>
+            </div>
+            <span class="count-badge">{{ selectedBudget.categories.length }}</span>
+          </div>
+
+          <div class="no-allocation" *ngIf="selectedBudget.categories.length === 0">
+            <span class="material-symbols-rounded">pie_chart</span>
+            <div>
+              <strong>No category allocations</strong>
+              <p>You haven't assigned any part of this budget to categories yet.</p>
+            </div>
+          </div>
+
+          <div class="category-allocation" *ngFor="let category of selectedBudget.categories; let i = index">
+            <div class="category-symbol" [class.category-purple]="i % 3 === 1" [class.category-orange]="i % 3 === 2">
+              <span class="material-symbols-rounded">sell</span>
+            </div>
+            <div class="category-info">
+              <strong>Category #{{ category.category_id }}</strong>
+              <div class="category-track">
+                <div class="category-fill" [style.width.%]="selectedBudget.amount > 0 ? category.allocated_amount / selectedBudget.amount * 100 : 0"></div>
+              </div>
+            </div>
+            <strong class="category-amount">₹{{ category.allocated_amount | number:'1.2-2' }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <aside class="details-side">
+        <div class="detail-panel">
+          <span class="eyebrow">BUDGET SETTINGS</span>
+          <h3>Budget Details</h3>
+
+          <div class="information-item">
+            <span class="material-symbols-rounded">event</span>
+            <div><small>Budget Period</small><strong>{{ getPeriodLabel(selectedBudget.period_type) }}</strong></div>
+          </div>
+          <div class="information-item">
+            <span class="material-symbols-rounded">calendar_today</span>
+            <div><small>Start Date</small><strong>{{ selectedBudget.start_date | date:'mediumDate' }}</strong></div>
+          </div>
+          <div class="information-item">
+            <span class="material-symbols-rounded">event_available</span>
+            <div><small>End Date</small><strong>{{ selectedBudget.end_date | date:'mediumDate' }}</strong></div>
+          </div>
+          <div class="information-item">
+            <span class="material-symbols-rounded">history</span>
+            <div><small>Created On</small><strong>{{ selectedBudget.created_at | date:'mediumDate' }}</strong></div>
+          </div>
+        </div>
+
+        <div class="detail-panel action-panel">
+          <span class="eyebrow">ACTIONS</span>
+          <button class="primary-button full-button" type="button" (click)="openEditForm()">
+            <span class="material-symbols-rounded">edit</span>
+            Edit Budget
+          </button>
+          <button class="secondary-button full-button" type="button" (click)="toggleBudgetStatus()">
+            <span class="material-symbols-rounded">{{ selectedBudget.is_active ? 'pause_circle' : 'play_circle' }}</span>
+            {{ selectedBudget.is_active ? 'Deactivate Budget' : 'Reactivate Budget' }}
+          </button>
+        </div>
+      </aside>
+    </section>
+  </ng-container>
+
+  <!-- CREATE / EDIT FORM -->
+  <ng-container *ngIf="showForm">
+    <form class="form-layout" (ngSubmit)="saveBudget()">
+      <div class="form-main">
+        <div class="form-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">BASIC INFORMATION</span>
+              <h3>Set up your budget</h3>
+              <p>Give your budget a name and define its spending limit.</p>
+            </div>
+            <span class="form-heading-icon material-symbols-rounded">savings</span>
+          </div>
+
+          <label for="budgetName">Budget Name <span>*</span></label>
+          <input id="budgetName" type="text" name="name" [(ngModel)]="form.name" placeholder="e.g. Monthly Essentials" maxlength="100" required>
+
+          <label for="budgetAmount">Budget Amount <span>*</span></label>
+          <div class="amount-field">
+            <span>₹</span>
+            <input id="budgetAmount" type="number" name="amount" [(ngModel)]="form.amount" min="0.01" step="0.01" placeholder="0.00" required>
+          </div>
+
+          <label for="periodType">Budget Period <span>*</span></label>
+          <select id="periodType" name="period_type" [(ngModel)]="form.period_type">
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+            <option value="custom">Custom</option>
+          </select>
+
+          <div class="form-date-grid">
+            <div>
+              <label for="startDate">Start Date <span>*</span></label>
+              <input id="startDate" type="date" name="start_date" [(ngModel)]="form.start_date" required>
+            </div>
+            <div>
+              <label for="endDate">End Date <span>*</span></label>
+              <input id="endDate" type="date" name="end_date" [(ngModel)]="form.end_date" required>
+            </div>
+          </div>
+
+          <label for="budgetDescription">Description <span class="optional-label">OPTIONAL</span></label>
+          <textarea id="budgetDescription" name="description" [(ngModel)]="form.description" rows="4" maxlength="500" placeholder="What is this budget intended for?"></textarea>
+        </div>
+      </div>
+
+      <aside class="form-side">
+        <div class="preview-panel">
+          <span class="eyebrow">LIVE PREVIEW</span>
+          <div class="preview-symbol"><span class="material-symbols-rounded">savings</span></div>
+          <h3>{{ form.name || 'Your Budget Name' }}</h3>
+          <span class="currency-label">BUDGET LIMIT</span>
+          <strong>₹{{ (form.amount || 0) | number:'1.2-2' }}</strong>
+          <div class="preview-divider"></div>
+          <div class="preview-row"><span>Period</span><b>{{ getPeriodLabel(form.period_type) }}</b></div>
+          <div class="preview-row"><span>Start</span><b>{{ form.start_date || 'Not set' }}</b></div>
+          <div class="preview-row"><span>End</span><b>{{ form.end_date || 'Not set' }}</b></div>
+        </div>
+
+        <div class="form-tip">
+          <span class="material-symbols-rounded">lightbulb</span>
+          <p>You can assign portions of this budget to expense categories. Category allocations cannot exceed the total budget amount.</p>
+        </div>
+      </aside>
+
+      <div class="form-actions">
+        <button class="secondary-button" type="button" (click)="closeForm()">Cancel</button>
+        <button class="primary-button" type="submit" [disabled]="saving">
+          <span class="material-symbols-rounded">{{ saving ? 'progress_activity' : 'check' }}</span>
+          {{ saving ? 'Saving...' : editingBudgetId ? 'Save Changes' : 'Create Budget' }}
+        </button>
+      </div>
+    </form>
+  </ng-container>
+
+</div>

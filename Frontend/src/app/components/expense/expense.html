@@ -1,0 +1,178 @@
+
+<div class="expense-container">
+
+  <!-- Top Header -->
+  <header class="expense-header">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M14.5 1.5 3 13h7l-.5 9.5L21 11h-7l.5-9.5Z"/>
+        </svg>
+      </div>
+      <h1>Expenses</h1>
+    </div>
+
+    <div class="header-actions">
+      <button class="header-button" type="button" aria-label="Settings">
+	<svg viewBox="0 0 24 24" fill="none">
+	  <circle cx="12" cy="12" r="3"/>
+	  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+	</svg>
+
+      </button>
+
+      <button class="header-button" type="button" aria-label="Notifications">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/>
+          <path d="M10 21h4"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Search -->
+  <div class="expense-search">
+    <svg viewBox="0 0 24 24" fill="none">
+      <circle cx="11" cy="11" r="7"/>
+      <path d="m16 16 4 4"/>
+    </svg>
+    <input type="search" placeholder="Search by Expense, Transaction and Budget" [value]="searchQuery" (input)="onSearch($event)">
+  </div>
+
+  <!-- Navigation Tabs -->
+  <nav class="expense-tabs">
+    <button type="button" [class.active]="activeSection === 'overview'" (click)="selectSection('overview')">
+      Overview
+    </button>
+
+    <button type="button" [class.active]="activeSection === 'transactions'" (click)="selectSection('transactions')">
+      Transactions
+    </button>
+
+    <button type="button" [class.active]="activeSection === 'manage'" (click)="selectSection('manage')">
+      Manage
+    </button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="expense-content">
+
+    @if (activeSection === 'overview') {
+      <div class="section-placeholder">
+        <h2>Overview</h2>
+        <p>Your expense overview will be designed later.</p>
+      </div>
+    }
+
+    @if (activeSection === 'transactions') {
+      <div class="section-placeholder">
+        <h2>Transactions</h2>
+        <p>Your income and expense transactions will appear here.</p>
+      </div>
+    }
+
+    @if (activeSection === 'manage') {
+	  @if (activeManageItem === null) {
+      <div class="manage-list">
+
+        <button type="button" class="manage-card" (click)="selectManageItem('budget-limit')">
+          <div class="manage-icon budget-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M19 8h-2.2a7 7 0 0 0-11.5 1.5A7 7 0 0 0 11 21h6a4 4 0 0 0 2-13Z"/>
+              <path d="M12 12v4m-2-2h4m5-9 2-2"/>
+            </svg>
+          </div>
+          <div class="manage-info">
+            <h3>Budget Limits</h3>
+            <p>Set spending limits and track them</p>
+          </div>
+          <span class="manage-arrow">›</span>
+        </button>
+
+        <button type="button" class="manage-card" (click)="selectManageItem('categories')" [class.selected]="activeManageItem === 'categories'">
+          <div class="manage-icon category-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="4" width="6" height="6" rx="1"/>
+              <rect x="14" y="4" width="6" height="6" rx="1"/>
+              <rect x="4" y="14" width="6" height="6" rx="1"/>
+              <circle cx="17" cy="17" r="3"/>
+            </svg>
+          </div>
+          <div class="manage-info">
+            <h3>Categories</h3>
+            <p>Organise income and expenses</p>
+          </div>
+          <span class="manage-arrow">›</span>
+        </button>
+
+        <button type="button" class="manage-card" (click)="selectManageItem('accounts')">
+          <div class="manage-icon account-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+              <path d="M3 10h18m-14 5h4"/>
+            </svg>
+          </div>
+          <div class="manage-info">
+            <h3>Accounts</h3>
+            <p>Manage your wallets and bank accounts</p>
+          </div>
+          <span class="manage-arrow">›</span>
+        </button>
+
+        <button type="button" class="manage-card" (click)="selectManageItem('payment-methods')" [class.selected]="activeManageItem === 'payment-methods'">
+          <div class="manage-icon payment-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect x="4" y="3" width="16" height="18" rx="2"/>
+              <path d="M8 7h8m-8 4h8m-8 4h4"/>
+            </svg>
+          </div>
+          <div class="manage-info">
+            <h3>Payment Methods</h3>
+            <p>Manage cash, UPI and card methods</p>
+          </div>
+          <span class="manage-arrow">›</span>
+        </button>
+
+        <button type="button" class="manage-card" (click)="selectManageItem('recurring')" [class.selected]="activeManageItem === 'recurring'">
+          <div class="manage-icon recurring-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M20 7v5h-5M4 17v-5h5"/>
+              <path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/>
+            </svg>
+          </div>
+          <div class="manage-info">
+            <h3>Recurring Transactions</h3>
+            <p>Manage scheduled transactions</p>
+          </div>
+          <span class="manage-arrow">›</span>
+        </button>
+
+        <button type="button" class="manage-card" (click)="selectManageItem('tags')" [class.selected]="activeManageItem === 'tags'">
+          <div class="manage-icon tag-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M20 13 13 20 3 10V4h6l11 9Z"/>
+              <circle cx="7.5" cy="8" r="1"/>
+            </svg>
+          </div>
+          <div class="manage-info">
+            <h3>Tags</h3>
+            <p>Organise and label your transactions</p>
+          </div>
+          <span class="manage-arrow">›</span>
+        </button>
+
+      </div>
+    }
+    @if (activeManageItem === 'accounts') {
+	<app-account-ex (back)="backToManage()"></app-account-ex>
+    }
+    @if (activeManageItem === 'budget-limit'){
+    	<app-budget-limit-ex (back)="backToManage()"></app-budget-limit-ex>
+    }
+  }
+  </main>
+</div>
+
+
+
+

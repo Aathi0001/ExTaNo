@@ -1,0 +1,599 @@
+
+@use '../../../_variable' as *;
+
+.account-container {
+  width: 100%;
+  min-height: 100%;
+  padding: $spacing-4;
+  padding-bottom: 100px;
+  background: $bg-canvas;
+  color: $text-primary;
+  font-family: $font-primary;
+}
+
+/* HEADER */
+.account-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.back-btn {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 10px;
+  background: $bg-surface;
+  color: $text-primary;
+  cursor: pointer;
+
+  svg {
+    width: 21px;
+    height: 21px;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.header-info {
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semibold;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: $text-secondary;
+    font-size: $font-size-sm;
+  }
+}
+
+/* MESSAGES */
+
+.message {
+  padding: $spacing-3 $spacing-4;
+  margin-bottom: $spacing-3;
+  border-radius: $radius-md;
+  font-size: $font-size-sm;
+}
+
+.message.error {
+  color: $danger;
+  background: rgba($danger, 0.1);
+}
+
+.message.success {
+  color: $success;
+  background: rgba($success, 0.1);
+}
+
+/* ACTIVE / INACTIVE PILLS */
+
+.account-tabs {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  margin-bottom: $spacing-4;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: $spacing-2;
+    padding: 9px 18px;
+    border: 1px solid $border;
+    border-radius: $radius-full;
+    background: $bg-secondary;
+    color: $text-secondary;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    cursor: pointer;
+    transition: $transition-fast;
+
+    span {
+      font-size: $font-size-xs;
+      opacity: 0.8;
+    }
+
+    &.active {
+      color: $text-inverse;
+      background: $primary;
+      border-color: $primary;
+    }
+  }
+}
+
+/* ACCOUNT LIST */
+
+.account-list {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+}
+
+.account-row {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-3;
+  border: 1px solid transparent;
+  border-radius: $radius-lg;
+  background: $bg-secondary;
+  color: $text-primary;
+  text-align: left;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  &:active {
+    background: $bg-card;
+  }
+}
+
+.account-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius-md;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: #171717;
+}
+
+.icon-cash {
+  background: #A5F3B5;
+}
+
+.icon-bank {
+  background: #E3C2EB;
+}
+
+.icon-credit_card {
+  background: #C78BEE;
+}
+
+.icon-debit_card {
+  background: #A5D8FF;
+}
+
+.icon-wallet {
+  background: #E6F463;
+}
+
+.icon-investment {
+  background: #F6C987;
+}
+
+.icon-other {
+  background: #BDBDBD;
+}
+
+.account-info {
+  flex: 1;
+  min-width: 0;
+
+  h3 {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+  }
+
+  p {
+    margin: 3px 0 0;
+    color: $text-secondary;
+    font-size: $font-size-xs;
+  }
+}
+
+.account-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 0;
+
+  span {
+    color: $text-muted;
+    font-size: 10px;
+  }
+
+  strong {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    white-space: nowrap;
+  }
+}
+
+.row-arrow {
+  margin-left: 2px;
+  color: $primary;
+  font-size: 26px;
+  line-height: 1;
+}
+
+/* EMPTY / LOADING */
+
+.empty-state,
+.loading-state {
+  padding: $spacing-8 $spacing-3;
+  text-align: center;
+  color: $text-secondary;
+
+  h3 {
+    margin: 0 0 $spacing-2;
+    color: $text-primary;
+    font-size: $font-size-base;
+  }
+
+  p {
+    margin: 0;
+    font-size: $font-size-sm;
+  }
+}
+
+/* FLOATING ADD BUTTON */
+
+.add-fab {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  z-index: $z-index-sticky;
+
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: $radius-full;
+  background: $primary;
+  color: $text-inverse;
+  box-shadow: $shadow-lg;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  &:active {
+    transform: scale(0.94);
+  }
+
+  svg {
+    width: 26px;
+    height: 26px;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+}
+
+/* MODALS */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: $z-index-modal;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: $spacing-3;
+  background: rgba(0, 0, 0, 0.75);
+  overflow-y: auto;
+}
+
+.account-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90dvh;
+  overflow-y: auto;
+
+  padding: $spacing-5;
+  border: 1px solid $border;
+  border-radius: $radius-xl;
+  background: $bg-secondary;
+  box-shadow: $shadow-lg;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $spacing-3;
+  margin-bottom: $spacing-5;
+
+  h2 {
+    margin: 0;
+    font-size: $font-size-lg;
+  }
+
+  p {
+    margin: $spacing-1 0 0;
+    color: $text-secondary;
+    font-size: $font-size-xs;
+  }
+}
+
+.close-btn {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: $radius-full;
+  background: $bg-surface;
+  color: $text-primary;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* DETAILS */
+
+.details-heading {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  padding-bottom: $spacing-4;
+  border-bottom: 1px solid $border;
+
+  h3 {
+    margin: 0 0 $spacing-2;
+    font-size: $font-size-lg;
+  }
+}
+
+.status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: $radius-full;
+  background: rgba($success, 0.15);
+  color: $success;
+  font-size: $font-size-xs;
+}
+
+.status.inactive {
+  background: rgba($text-muted, 0.15);
+  color: $text-secondary;
+}
+
+.details-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: $spacing-2;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: $spacing-3 0;
+  border-bottom: 1px solid $border;
+
+  span {
+    color: $text-secondary;
+    font-size: $font-size-xs;
+  }
+
+  strong {
+    color: $text-primary;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    overflow-wrap: anywhere;
+  }
+}
+
+.description-item {
+  border-bottom: none;
+}
+
+.details-actions {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  margin-top: $spacing-4;
+}
+
+/* FORM */
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  margin-bottom: $spacing-4;
+
+  label {
+    color: $text-secondary;
+    font-size: $font-size-sm;
+
+    span {
+      color: $text-muted;
+    }
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    outline: none;
+    background: $bg-input;
+    color: $text-primary;
+    font: inherit;
+    font-size: $font-size-sm;
+
+    &:focus {
+      border-color: $border-focus;
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-3;
+}
+
+.modal-actions {
+  display: flex;
+  gap: $spacing-2;
+  margin-top: $spacing-5;
+}
+
+.edit-btn,
+.status-btn,
+.save-btn,
+.cancel-btn {
+  min-height: 44px;
+  padding: 10px $spacing-4;
+  border: none;
+  border-radius: $radius-md;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  cursor: pointer;
+}
+
+.edit-btn,
+.save-btn {
+  background: $primary;
+  color: $text-inverse;
+}
+
+.status-btn {
+  background: $bg-surface;
+  color: $danger;
+}
+
+.status-btn.activate-btn {
+  color: $success;
+}
+
+.cancel-btn {
+  background: $bg-surface;
+  color: $text-primary;
+}
+
+.modal-actions button {
+  flex: 1;
+}
+
+.save-btn:disabled {
+  opacity: $opacity-disabled;
+  cursor: not-allowed;
+}
+
+/* DESKTOP */
+
+@media (min-width: 768px) {
+
+  .account-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: $spacing-8;
+    padding-bottom: 110px;
+  }
+
+  .account-header {
+    margin-bottom: $spacing-6;
+
+    h2 {
+      font-size: $font-size-2xl;
+    }
+  }
+
+  .account-list {
+    gap: $spacing-3;
+  }
+
+  .account-row {
+    padding: $spacing-4 $spacing-5;
+
+    &:hover {
+      border-color: $border-light;
+      background: $bg-card;
+    }
+  }
+
+  .account-icon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .account-info h3 {
+    font-size: $font-size-md;
+  }
+
+  .account-amount strong {
+    font-size: $font-size-base;
+  }
+
+  .add-fab {
+    right: 40px;
+    bottom: 36px;
+  }
+
+  .details-actions {
+    flex-direction: row;
+  }
+
+  .details-actions button {
+    flex: 1;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+
+  .account-container {
+    padding: $spacing-3;
+  }
+
+  .account-row {
+    gap: $spacing-2;
+    padding: $spacing-2;
+  }
+
+  .account-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .account-amount span {
+    display: none;
+  }
+
+  .account-amount strong {
+    font-size: $font-size-xs;
+  }
+
+  .row-arrow {
+    font-size: 22px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+

@@ -51,9 +51,10 @@ today = date.today()
 def table(name):
     return Base.metadata.tables[name]
 
-
-def insert_row(name, **values):
-    result = db.execute(table(name).insert().values(**values))
+#def insert_row(table_name, **values):
+ #   return session.execute(Base.metadata.tables[table_name].insert().values(**values)).inserted_primary_key[0]
+def insert_row(table_name, **values):
+    result = db.execute(table(table_name).insert().values(**values))
     return result.inserted_primary_key[0]
 
 

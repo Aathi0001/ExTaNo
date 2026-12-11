@@ -1,0 +1,385 @@
+
+@use '../../../variable' as *;
+
+.expense-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: $bg-canvas;
+  color: $text-primary;
+  font-family: $font-primary;
+}
+
+.expense-header {
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-3 $spacing-6;
+  background: $bg-primary;
+  border-bottom: 1px solid $border;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: $spacing-4;
+
+  h1 {
+    margin: 0;
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-medium;
+  }
+}
+
+.brand-logo {
+  width: 36px;
+  height: 36px;
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: $spacing-4;
+}
+
+.header-button {
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  background: $bg-card;
+  border: none;
+  border-radius: $radius-full;
+  color: $secondary;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  svg {
+    width: 25px;
+    height: 25px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover {
+    background: $bg-surface;
+    color: $primary;
+  }
+}
+
+.expense-search {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  margin: $spacing-5 $spacing-6 $spacing-3;
+  padding: $spacing-3 $spacing-6;
+  background: $bg-surface;
+  border: 1px solid transparent;
+  border-radius: $radius-full;
+  transition: $transition-fast;
+
+  &:focus-within {
+    border-color: $border-focus;
+  }
+
+  svg {
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+    stroke: $primary;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+
+  input {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: $text-primary;
+    font-family: inherit;
+    font-size: $font-size-base;
+
+    &::placeholder {
+      color: $text-muted;
+    }
+  }
+}
+
+.expense-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $spacing-2;
+  margin: 0 $spacing-6;
+  padding: $spacing-2;
+  background: $bg-canvas;
+  border-radius: $radius-xl;
+
+  button {
+    min-height: 48px;
+    padding: $spacing-3;
+    background: $bg-secondary;
+    border: 1px solid transparent;
+    border-radius: $radius-lg;
+    color: $text-secondary;
+    font-family: inherit;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    cursor: pointer;
+    transition: $transition-fast;
+
+    &:hover:not(.active) {
+      background: $bg-card;
+      color: $text-primary;
+    }
+
+    &.active {
+      background: $primary;
+      color: $text-inverse;
+      border-color: $primary;
+    }
+  }
+}
+
+.expense-content {
+  flex: 1;
+  margin: $spacing-3 $spacing-6 $spacing-6;
+  padding: $spacing-3;
+  background: $bg-canvas;
+  border-radius: $radius-xl;
+}
+
+.manage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+  background: $bg-secondary;
+  border-radius: $radius-lg;
+}
+
+.manage-card {
+  width: 100%;
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  gap: $spacing-4;
+  padding: $spacing-3 $spacing-5;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  color: $text-primary;
+  font-family: inherit;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  &:hover {
+    background: $bg-card;
+  }
+
+  &.selected {
+   // background: rgba($info, 0.35);
+   // border-color: $info;
+
+    .manage-info p {
+      color: $text-secondary;
+    }
+  }
+}
+
+.manage-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-lg;
+
+  svg {
+    width: 23px;
+    height: 23px;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.budget-icon {
+  background: #F8B7A9;
+  color: #775044;
+}
+
+.category-icon {
+  background: #5CE0D2;
+  color: #236B68;
+}
+
+.account-icon {
+  background: #C5B7F8;
+  color: #51417C;
+}
+
+.payment-icon {
+  background: #F5D27B;
+  color: #785A20;
+}
+
+.recurring-icon {
+  background: #B8DDAA;
+  color: #42683C;
+}
+
+.tag-icon {
+  background: #E3C2EB;
+  color: #684A72;
+}
+
+.manage-info {
+  flex: 1;
+  min-width: 0;
+
+  h3 {
+    margin: 0 0 $spacing-1;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+  }
+
+  p {
+    margin: 0;
+    color: $text-muted;
+    font-size: $font-size-sm;
+    line-height: $line-height-normal;
+  }
+}
+
+.manage-arrow {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: $text-primary;
+  font-size: $font-size-2xl;
+  line-height: 1;
+  border-radius: $radius-sm;
+}
+
+.section-placeholder {
+  padding: $spacing-8;
+  text-align: center;
+
+  h2 {
+    margin: 0 0 $spacing-2;
+    font-size: $font-size-xl;
+  }
+
+  p {
+    color: $text-secondary;
+    font-size: $font-size-sm;
+  }
+}
+
+@media (max-width: $breakpoint-md) {
+  .expense-header {
+    padding-inline: $spacing-5;
+  }
+
+  .expense-search {
+    margin-inline: $spacing-5;
+  }
+
+  .expense-tabs {
+    margin-inline: $spacing-5;
+  }
+
+  .expense-content {
+    margin-inline: $spacing-5;
+  }
+}
+
+@media (max-width: $breakpoint-sm) {
+  .expense-header {
+    min-height: 62px;
+    padding: $spacing-2 $spacing-4;
+  }
+
+  .brand {
+    gap: $spacing-3;
+
+    h1 {
+      font-size: $font-size-xl;
+    }
+  }
+
+  .brand-logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .header-actions {
+    gap: $spacing-3;
+  }
+
+  .header-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .expense-search {
+    margin: $spacing-5 $spacing-4 $spacing-3;
+    padding: $spacing-3 $spacing-5;
+
+    input {
+      font-size: $font-size-sm;
+    }
+  }
+
+  .expense-tabs {
+    margin-inline: $spacing-4;
+    gap: $spacing-1;
+    padding: $spacing-1;
+
+    button {
+      min-height: 46px;
+      padding: $spacing-2;
+      font-size: $font-size-sm;
+    }
+  }
+
+  .expense-content {
+    margin: $spacing-3 $spacing-4 $spacing-4;
+    padding: $spacing-2;
+  }
+
+  .manage-card {
+    min-height: 76px;
+    gap: $spacing-3;
+    padding: $spacing-3;
+  }
+
+  .manage-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .manage-info {
+    h3 {
+      font-size: $font-size-sm;
+    }
+
+    p {
+      font-size: $font-size-xs;
+    }
+  }
+}
+

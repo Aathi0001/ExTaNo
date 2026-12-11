@@ -1,0 +1,238 @@
+
+@use '../../../variable' as *;
+
+.dashboard-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: $spacing-8;
+  background: $bg-primary;
+  color: $text-primary;
+  font-family: $font-primary;
+}
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1100px;
+  width: 100%;
+  margin: $spacing-8 auto $spacing-12;
+}
+
+.header-content {
+  .eyebrow {
+    color: $primary;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    letter-spacing: 2px;
+  }
+
+  h1 {
+    margin: $spacing-3 0;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: $font-weight-bold;
+    letter-spacing: -1.5px;
+  }
+
+  p {
+    margin: 0;
+    color: $text-secondary;
+    font-size: $font-size-base;
+  }
+}
+
+.header-icon {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border: 1px solid $border;
+  border-radius: $radius-xl;
+  background: $bg-secondary;
+
+  svg {
+    width: 28px;
+    stroke: $primary;
+    stroke-width: 1.5;
+  }
+}
+
+.dashboard-main {
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  flex: 1;
+}
+
+.section-heading {
+  margin-bottom: $spacing-6;
+
+  h2 {
+    margin: 0 0 $spacing-1;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semibold;
+  }
+
+  p {
+    margin: 0;
+    color: $text-secondary;
+    font-size: $font-size-sm;
+  }
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $spacing-5;
+}
+
+.workspace-card {
+  min-height: 245px;
+  padding: $spacing-6;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  color: $text-primary;
+  background: $bg-secondary;
+  border: 1px solid $border;
+  border-radius: $radius-xl;
+  cursor: pointer;
+  transition: transform $transition-normal, border-color $transition-normal, background $transition-normal;
+
+  &:hover {
+    transform: translateY(-5px);
+    border-color: $border-light;
+    background: $bg-card;
+
+    .card-arrow {
+      transform: translate(3px, -3px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid $border-focus;
+    outline-offset: 3px;
+  }
+}
+
+.card-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-lg;
+
+  svg {
+    width: 23px;
+    height: 23px;
+    stroke: $text-inverse;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+.expense-card .card-icon {
+  background: $primary;
+}
+
+.task-card .card-icon {
+  background: $secondary;
+}
+
+.note-card .card-icon {
+  background: $text-tertiary;
+}
+
+.card-arrow {
+  color: $text-secondary;
+  font-size: $font-size-xl;
+  transition: transform $transition-fast;
+}
+
+.card-content {
+  margin-top: $spacing-8;
+
+  h3 {
+    margin: 0 0 $spacing-2;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semibold;
+  }
+
+  p {
+    margin: 0;
+    color: $text-secondary;
+    font-size: $font-size-sm;
+    line-height: $line-height-relaxed;
+  }
+}
+
+.card-link {
+  margin-top: auto;
+  padding-top: $spacing-6;
+  color: $primary;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+}
+
+.dashboard-footer {
+  max-width: 1100px;
+  width: 100%;
+  margin: $spacing-10 auto 0;
+  padding-top: $spacing-5;
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid $border;
+  color: $text-muted;
+  font-size: $font-size-xs;
+}
+
+@media (max-width: $breakpoint-lg) {
+  .workspace-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: $breakpoint-sm) {
+  .dashboard-container {
+    padding: $spacing-5;
+  }
+
+  .dashboard-header {
+    margin: $spacing-8 auto $spacing-10;
+  }
+
+  .header-icon {
+    width: 46px;
+    height: 46px;
+  }
+
+  .workspace-grid {
+    grid-template-columns: 1fr;
+    gap: $spacing-4;
+  }
+
+  .workspace-card {
+    min-height: 205px;
+    padding: $spacing-5;
+  }
+
+  .card-content {
+    margin-top: $spacing-6;
+  }
+
+  .dashboard-footer {
+    gap: $spacing-2;
+    flex-wrap: wrap;
+  }
+}
+
