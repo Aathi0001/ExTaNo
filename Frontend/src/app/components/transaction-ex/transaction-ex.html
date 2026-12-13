@@ -1,0 +1,269 @@
+
+<div class="transactions-page">
+  <div class="page-header">
+    <div>
+      <h2>{{ months[selectedMonth - 1] }} Overview</h2>
+      <p>Track your monthly income and expenses</p>
+    </div>
+  </div>
+
+  <div class="date-controls">
+    <div class="date-field">
+      <label>Month</label>
+      <select [(ngModel)]="selectedMonth" (ngModelChange)="onMonthChange()">
+        <option *ngFor="let month of availableMonths; let i = index" [value]="months.indexOf(month) + 1">{{ month }}</option>
+      </select>
+    </div>
+    <div class="date-field">
+      <label>Year</label>
+      <select [(ngModel)]="selectedYear" (ngModelChange)="onYearChange()">
+        <option *ngFor="let year of years" [value]="year">{{ year }}</option>
+      </select>
+    </div>
+  </div>
+
+  <section class="summary-section">
+    <div class="section-heading">
+      <h3>Monthly Summary</h3>
+      <span *ngIf="loadingSummary" class="loading-text">Updating...</span>
+    </div>
+
+    <ng-container *ngIf="summary as data">
+      <div class="summary-values">
+        <div class="summary-item">
+          <span class="summary-label">Received</span>
+          <strong class="income">{{ formatAmount(data.total_received) }}</strong>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Spent</span>
+          <strong class="expense">{{ formatAmount(data.total_spent) }}</strong>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Net Balance</span>
+          <strong [class.income]="data.net_balance >= 0" [class.expense]="data.net_balance < 0">{{ formatAmount(data.net_balance) }}</strong>
+        </div>
+      </div>
+
+      <div class="summary-bars">
+        <div class="bar-item">
+          <div class="bar-label"><span>Received</span><span>{{ formatAmount(data.total_received) }}</span></div>
+          <div class="bar-track"><div class="bar-fill received-bar" [style.width.%]="100"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label"><span>Spent</span><span>{{ formatAmount(data.total_spent) }}</span></div>
+          <div class="bar-track"><div class="bar-fill spent-bar" [style.width.%]="data.total_received > 0 ? Math.min(data.total_spent / data.total_received * 100, 100) : (data.total_spent > 0 ? 100 : 0)"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-label"><span>Net Balance</span><span>{{ formatAmount(data.net_balance) }}</span></div>
+          <div class="bar-track"><div class="bar-fill balance-bar" [style.width.%]="data.total_received > 0 ? Math.min(Math.abs(data.net_balance) / data.total_received * 100, 100) : 0"></div></div>
+        </div>
+      </div>
+    </ng-container>
+
+    <div class="summary-loading" *ngIf="loadingSummary && !summary">Loading monthly summary...</div>
+    <div class="summary-loading" *ngIf="!loadingSummary && !summary">Unable to load monthly summary.</div>
+  </section>
+
+  <section class="transaction-section">
+    <div class="section-heading">
+      <div>
+        <h3>All Transactions</h3>
+        <p>{{ transactions.length }} transactions loaded</p>
+      </div>
+    </div>
+
+    <div class="transaction-list" *ngIf="transactions.length > 0">
+          <div class="transaction-item" *ngFor="let transaction of transactions; trackBy: trackByTransaction" (click)="openTransaction(transaction)" role="button" tabindex="0" (keydown.enter)="openTransaction(transaction)">
+        <div class="transaction-icon" [style.background]="transaction.category_color || '#383838'" [innerHTML]="getIconSvg(transaction.category_icon)"></div>
+
+        <div class="transaction-info">
+          <strong>{{ transaction.title }}</strong>
+          <span>{{ transaction.category_name || 'Uncategorized' }} · {{ transaction.account_name }}</span>
+          <span class="transaction-date">{{ transaction.transaction_date | date:'dd MMM yyyy, hh:mm a' }}</span>
+          <span class="transaction-status" [class.completed]="transaction.status === 'completed'">{{ transaction.status | titlecase }}</span>
+        </div>
+
+        <div class="transaction-amount" [class.income]="transaction.transaction_type === 'income'" [class.expense]="transaction.transaction_type === 'expense'">
+          {{ transaction.transaction_type === 'income' ? '+' : '−' }}{{ formatAmount(transaction.amount) }}
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="!loadingTransactions && transactions.length === 0">
+      <span>No transactions found</span>
+      <p>There are no transactions for this month.</p>
+    </div>
+
+    <div class="loading-more" *ngIf="loadingTransactions">
+      <span class="loader"></span>
+      <span>Loading transactions...</span>
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+      <button type="button" (click)="loadTransactions()">Retry</button>
+    </div>
+
+    <div class="end-message" *ngIf="!hasMore && transactions.length > 0">
+      You've reached the end
+    </div>
+  </section>
+
+
+<div class="modal-overlay" *ngIf="showTransactionModal" (click)="closeTransactionModal()">
+  <div class="transaction-modal" (click)="$event.stopPropagation()">
+
+    <div class="modal-header">
+      <div>
+        <h3>{{ isEditMode ? 'Edit Transaction' : 'Transaction Details' }}</h3>
+        <p>{{ isEditMode ? 'Update your transaction information' : 'View transaction information' }}</p>
+      </div>
+      <button type="button" class="close-button" (click)="closeTransactionModal()">×</button>
+    </div>
+
+    <ng-container *ngIf="selectedTransaction as transaction">
+
+      <ng-container *ngIf="!isEditMode">
+        <div class="detail-amount" [class.income]="transaction.transaction_type === 'income'" [class.expense]="transaction.transaction_type === 'expense'">
+          {{ transaction.transaction_type === 'income' ? '+' : '−' }}{{ formatAmount(transaction.amount) }}
+        </div>
+
+        <h4 class="detail-title">{{ transaction.title }}</h4>
+
+        <div class="detail-list">
+          <div class="detail-row">
+            <span>Type</span>
+            <strong>{{ transaction.transaction_type | titlecase }}</strong>
+          </div>
+          <div class="detail-row">
+            <span>Category</span>
+            <strong>{{ transaction.category_name || 'Uncategorized' }}</strong>
+          </div>
+          <div class="detail-row">
+            <span>Account</span>
+            <strong>{{ transaction.account_name }}</strong>
+          </div>
+          <div class="detail-row">
+            <span>Payment Method</span>
+            <strong>{{ transaction.payment_method_name || 'Not specified' }}</strong>
+          </div>
+          <div class="detail-row">
+            <span>Date</span>
+            <strong>{{ transaction.transaction_date | date:'dd MMM yyyy, hh:mm a' }}</strong>
+          </div>
+          <div class="detail-row">
+            <span>Status</span>
+            <strong>{{ transaction.status | titlecase }}</strong>
+          </div>
+          <div class="detail-row">
+            <span>Reference Number</span>
+            <strong>{{ transaction.reference_number || '—' }}</strong>
+          </div>
+          <div class="detail-row description-row">
+            <span>Description</span>
+            <strong>{{ transaction.description || 'No description' }}</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="primary-button" (click)="enableEditMode()">Edit Transaction</button>
+          <button type="button" class="secondary-button" (click)="closeTransactionModal()">Close</button>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="isEditMode">
+        <div class="edit-form">
+
+          <div class="form-field">
+            <label>Title</label>
+            <input type="text" [(ngModel)]="editForm.title" maxlength="150" placeholder="Transaction title">
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label>Type</label>
+                <select [(ngModel)]="editForm.transaction_type" (ngModelChange)="onEditTypeChange()">
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Amount</label>
+              <input type="number" [(ngModel)]="editForm.amount" min="0.01" step="0.01">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Category</label>
+            <select [(ngModel)]="editForm.category_id">
+              <option [ngValue]="null">No category</option>
+              <option *ngFor="let category of categories" [ngValue]="category.id" [hidden]="category.category_type !== editForm.transaction_type">
+                {{ category.name }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label>Account</label>
+            <select [(ngModel)]="editForm.account_id">
+              <option *ngFor="let account of accounts" [ngValue]="account.id">{{ account.name }}</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label>Payment Method</label>
+            <select [(ngModel)]="editForm.payment_method_id">
+              <option [ngValue]="null">No payment method</option>
+              <option *ngFor="let method of paymentMethods" [ngValue]="method.id" [hidden]="method.account_id && method.account_id !== editForm.account_id">
+                {{ method.name }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label>Date and Time</label>
+            <input type="datetime-local" [value]="getEditDate()" (change)="editForm.transaction_date = $any($event.target).value">
+          </div>
+
+          <div class="form-field">
+            <label>Status</label>
+            <select [(ngModel)]="editForm.status">
+              <option value="completed">Completed</option>
+              <option value="pending">Pending</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label>Reference Number</label>
+            <input type="text" [(ngModel)]="editForm.reference_number" placeholder="Optional reference number">
+          </div>
+
+          <div class="form-field">
+            <label>Description</label>
+            <textarea [(ngModel)]="editForm.description" rows="3" placeholder="Add a description"></textarea>
+          </div>
+
+        </div>
+
+        <p class="modal-error" *ngIf="modalError">{{ modalError }}</p>
+
+        <div class="modal-actions">
+          <button type="button" class="primary-button" (click)="saveTransaction()" [disabled]="savingTransaction || deletingTransaction">
+            {{ savingTransaction ? 'Saving...' : 'Save Changes' }}
+          </button>
+          <button type="button" class="secondary-button" (click)="isEditMode = false" [disabled]="savingTransaction">Cancel</button>
+        </div>
+
+        <button type="button" class="delete-button" (click)="deleteSelectedTransaction()" [disabled]="savingTransaction || deletingTransaction">
+          {{ deletingTransaction ? 'Deleting...' : 'Delete Transaction' }}
+        </button>
+      </ng-container>
+
+      <p class="modal-error" *ngIf="modalError && !isEditMode">{{ modalError }}</p>
+
+    </ng-container>
+  </div>
+</div>
+
+</div>

@@ -1,0 +1,98 @@
+
+<div class="overview-container">
+  <div class="overview-header">
+    <div>
+      <h2>Overview</h2>
+      <p>Your monthly financial summary</p>
+    </div>
+
+    <div class="date-filter">
+      <select [(ngModel)]="selectedMonth" (ngModelChange)="onMonthChange()">
+        <option *ngFor="let month of availableMonths" [ngValue]="month.value">{{ month.name }}</option>
+      </select>
+      <select [(ngModel)]="selectedYear" (ngModelChange)="onYearChange()">
+        <option *ngFor="let year of years" [ngValue]="year">{{ year }}</option>
+      </select>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="state-message">Loading overview...</div>
+  <div *ngIf="errorMessage && !loading" class="state-message error">{{ errorMessage }}</div>
+
+  <ng-container *ngIf="overview && !loading">
+    <div class="summary-grid">
+      <div class="summary-item income">
+        <span class="summary-label">Total Income</span>
+        <strong>{{ overview.total_income | currency:'INR':'symbol':'1.0-2' }}</strong>
+      </div>
+
+      <div class="summary-item spent">
+        <span class="summary-label">Total Spent</span>
+        <strong>{{ overview.total_spent | currency:'INR':'symbol':'1.0-2' }}</strong>
+      </div>
+
+      <div class="summary-item savings">
+        <span class="summary-label">Net Savings</span>
+        <strong>{{ overview.net_savings | currency:'INR':'symbol':'1.0-2' }}</strong>
+        <small>{{ overview.savings_rate | number:'1.0-2' }}% savings rate</small>
+      </div>
+    </div>
+
+    <section class="overview-section">
+      <div class="section-header">
+        <div>
+          <h3>Recent Transactions</h3>
+          <p>Latest activity for {{ getMonthName(selectedMonth) }} {{ selectedYear }}</p>
+        </div>
+        <button type="button" class="view-all" (click)="openTransactions()" aria-label="View all transactions">&gt;</button>
+      </div>
+
+      <div *ngIf="overview.recent_transactions.length; else noTransactions" class="item-list">
+        <div class="overview-row" *ngFor="let transaction of overview.recent_transactions">
+          <div class="item-icon" [style.background]="transaction.category_color || '#383838'" [innerHTML]="getIconSvg(transaction.category_icon)"></div>
+          <div class="item-details">
+            <strong>{{ transaction.title }}</strong>
+            <span>{{ transaction.category_name || 'Uncategorized' }} · {{ transaction.account_name }}</span>
+            <small>{{ transaction.transaction_date | date:'dd MMM yyyy' }} · {{ transaction.status | titlecase }}</small>
+          </div>
+          <strong class="item-amount" [class.income-amount]="transaction.transaction_type === 'income'" [class.expense-amount]="transaction.transaction_type === 'expense'">
+            {{ transaction.transaction_type === 'income' ? '+' : '-' }}{{ transaction.amount | currency:'INR':'symbol':'1.0-2' }}
+          </strong>
+        </div>
+      </div>
+
+      <ng-template #noTransactions>
+        <p class="empty-message">No transactions found for this month.</p>
+      </ng-template>
+    </section>
+
+    <section class="overview-section">
+      <div class="section-header">
+        <div>
+          <h3>Recurring Transactions</h3>
+          <p>Schedules due in {{ getMonthName(selectedMonth) }} {{ selectedYear }}</p>
+        </div>
+        <button type="button" class="view-all" (click)="openRecurring()" aria-label="View recurring transactions">&gt;</button>
+      </div>
+
+      <div *ngIf="overview.recurring_transactions.length; else noRecurring" class="item-list">
+        <div class="overview-row" *ngFor="let recurring of overview.recurring_transactions">
+          <div class="item-icon" [style.background]="recurring.category_color || '#383838'" [innerHTML]="getIconSvg(recurring.category_icon)"></div>
+
+          <div class="item-details">
+            <strong>{{ recurring.title }}</strong>
+            <span>{{ recurring.frequency | titlecase }} · {{ recurring.category_name || 'Uncategorized' }}</span>
+            <small>Next: {{ recurring.next_due_date | date:'dd MMM yyyy' }} · {{ recurring.account_name }}</small>
+          </div>
+          <strong class="item-amount" [class.income-amount]="recurring.transaction_type === 'income'" [class.expense-amount]="recurring.transaction_type === 'expense'">
+            {{ recurring.transaction_type === 'income' ? '+' : '-' }}{{ recurring.amount | currency:'INR':'symbol':'1.0-2' }}
+          </strong>
+        </div>
+      </div>
+
+      <ng-template #noRecurring>
+        <p class="empty-message">No recurring transactions due this month.</p>
+      </ng-template>
+    </section>
+  </ng-container>
+</div>

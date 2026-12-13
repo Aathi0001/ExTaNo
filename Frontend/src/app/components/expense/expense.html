@@ -1,6 +1,10 @@
 
 <div class="expense-container">
-
+<button type="button" class="add-transaction-button" (click)="openCreateTransaction()" aria-label="Create transaction">
+  <svg viewBox="0 0 24 24" fill="none">
+    <path d="M12 5v14M5 12h14"/>
+  </svg>
+</button>
   <!-- Top Header -->
   <header class="expense-header">
     <div class="brand">
@@ -89,7 +93,7 @@
           <span class="manage-arrow">›</span>
         </button>
 
-        <button type="button" class="manage-card" (click)="selectManageItem('categories')" [class.selected]="activeManageItem === 'categories'">
+        <button type="button" class="manage-card" (click)="selectManageItem('category')">
           <div class="manage-icon category-icon">
             <svg viewBox="0 0 24 24" fill="none">
               <rect x="4" y="4" width="6" height="6" rx="1"/>
@@ -119,7 +123,7 @@
           <span class="manage-arrow">›</span>
         </button>
 
-        <button type="button" class="manage-card" (click)="selectManageItem('payment-methods')" [class.selected]="activeManageItem === 'payment-methods'">
+        <button type="button" class="manage-card" (click)="selectManageItem('payment-method')">
           <div class="manage-icon payment-icon">
             <svg viewBox="0 0 24 24" fill="none">
               <rect x="4" y="3" width="16" height="18" rx="2"/>
@@ -133,7 +137,7 @@
           <span class="manage-arrow">›</span>
         </button>
 
-        <button type="button" class="manage-card" (click)="selectManageItem('recurring')" [class.selected]="activeManageItem === 'recurring'">
+        <button type="button" class="manage-card" (click)="selectManageItem('recurring-transaction')">
           <div class="manage-icon recurring-icon">
             <svg viewBox="0 0 24 24" fill="none">
               <path d="M20 7v5h-5M4 17v-5h5"/>
@@ -147,7 +151,7 @@
           <span class="manage-arrow">›</span>
         </button>
 
-        <button type="button" class="manage-card" (click)="selectManageItem('tags')" [class.selected]="activeManageItem === 'tags'">
+        <button type="button" class="manage-card" (click)="selectManageItem('ex-tag')">
           <div class="manage-icon tag-icon">
             <svg viewBox="0 0 24 24" fill="none">
               <path d="M20 13 13 20 3 10V4h6l11 9Z"/>
@@ -169,7 +173,264 @@
     @if (activeManageItem === 'budget-limit'){
     	<app-budget-limit-ex (back)="backToManage()"></app-budget-limit-ex>
     }
+    @if (activeManageItem === 'category'){
+      <app-category-ex (back)="backToManage()"></app-category-ex>
+    }
+    @if (activeManageItem === 'payment-method'){
+    <app-payment-method-ex (back)="backToManage()"></app-payment-method-ex>
+    }
+    @if (activeManageItem === 'recurring-transaction'){
+    <app-recurring-transaction-ex (back)="backToManage()"></app-recurring-transaction-ex>
+    }
+    @if (activeManageItem === 'ex-tag'){
+    <app-tag-ex (back)="backToManage()"></app-tag-ex>
+    }
+    
   }
+@if (activeSection === 'overview') {
+  <app-expense-overview (navigate)="onOverviewNavigate($event)"></app-expense-overview>
+}
+@if (activeSection === 'transactions') {
+  <app-transaction-ex></app-transaction-ex>
+}
+
+<!-- Floating Create Button -->
+<button
+  type="button"
+  class="add-transaction-button"
+  (click)="openCreateTransaction()"
+  aria-label="Create transaction">
+  <svg viewBox="0 0 24 24" fill="none">
+    <path d="M12 5v14M5 12h14"/>
+  </svg>
+</button>
+
+<!-- Create Transaction Modal -->
+@if (showCreateTransaction) {
+  <div class="transaction-modal-overlay" (click)="closeCreateTransaction()">
+
+    <div class="transaction-modal" (click)="$event.stopPropagation()">
+
+      <div class="transaction-modal-header">
+        <div>
+          <h2>Create Transaction</h2>
+          <p>Add a new income or expense</p>
+        </div>
+
+        <button type="button" class="modal-close-button" (click)="closeCreateTransaction()">
+          &times;
+        </button>
+      </div>
+
+      <form (ngSubmit)="saveTransaction()">
+
+        <!-- Transaction Type -->
+        <div class="form-group">
+          <label>Transaction Type</label>
+
+          <div class="transaction-type-options">
+            <button
+              type="button"
+              [class.active]="transactionForm.transaction_type === 'expense'"
+              (click)="onTransactionTypeChange('expense')">
+              Expense
+            </button>
+
+            <button
+              type="button"
+              [class.active]="transactionForm.transaction_type === 'income'"
+              (click)="onTransactionTypeChange('income')">
+              Income
+            </button>
+          </div>
+        </div>
+
+        <!-- Title -->
+        <div class="form-group">
+          <label for="transactionTitle">Title</label>
+          <input
+            id="transactionTitle"
+            type="text"
+            name="title"
+            [(ngModel)]="transactionForm.title"
+            placeholder="Enter transaction title"
+            maxlength="150"
+            required>
+        </div>
+
+        <!-- Amount -->
+        <div class="form-group">
+          <label for="transactionAmount">Amount</label>
+          <input
+            id="transactionAmount"
+            type="number"
+            name="amount"
+            [(ngModel)]="transactionForm.amount"
+            placeholder="0.00"
+            min="0.01"
+            step="0.01"
+            required>
+        </div>
+
+        <!-- Categories -->
+        <div class="form-group">
+          <label>Category</label>
+
+          <div class="category-selection">
+            @for (category of filteredCategories; track category.id) {
+              <button
+                type="button"
+                class="category-option"
+                [class.selected]="transactionForm.category_id === category.id"
+                (click)="selectCategory(category.id)">
+
+                <span class="category-option-icon" [style.background]="category.color">
+                  <span [innerHTML]="getIconSvg(category.icon)"></span>
+                </span>
+
+                <span class="category-option-name">{{ category.name }}</span>
+              </button>
+            } @empty {
+              <p class="form-empty-message">No categories available for this type.</p>
+            }
+          </div>
+        </div>
+
+        <!-- Account -->
+        <div class="form-group">
+          <label for="transactionAccount">Account</label>
+
+          <select
+            id="transactionAccount"
+            name="account_id"
+            [(ngModel)]="transactionForm.account_id"
+            (ngModelChange)="onAccountChange()"
+            required>
+
+            <option [ngValue]="0" disabled>Select account</option>
+
+            @for (account of accounts; track account.id) {
+              <option [ngValue]="account.id">{{ account.name }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Payment Method -->
+        <div class="form-group">
+          <label for="transactionPaymentMethod">Payment Method</label>
+
+          <select
+            id="transactionPaymentMethod"
+            name="payment_method_id"
+            [(ngModel)]="transactionForm.payment_method_id">
+
+            <option [ngValue]="null">No payment method</option>
+
+            @for (method of filteredPaymentMethods; track method.id) {
+              <option [ngValue]="method.id">{{ method.name }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Tags -->
+        <div class="form-group">
+          <label>Tags</label>
+
+          <div class="transaction-tag-list">
+            @for (tag of expenseTags; track tag.id) {
+              <button
+                type="button"
+                class="transaction-tag"
+                [class.selected]="transactionForm.tag_ids.includes(tag.id)"
+                [style.--tag-color]="tag.color || '#777777'"
+                (click)="toggleTag(tag.id)">
+
+                <span class="tag-color-dot"></span>
+                {{ tag.name }}
+              </button>
+            } @empty {
+              <p class="form-empty-message">No tags available.</p>
+            }
+          </div>
+        </div>
+
+        <!-- Date -->
+        <div class="form-group">
+          <label for="transactionDate">Date</label>
+          <input
+            id="transactionDate"
+            type="datetime-local"
+            name="transaction_date"
+            [(ngModel)]="transactionForm.transaction_date"
+            required>
+        </div>
+
+        <!-- Status -->
+        <div class="form-group">
+          <label for="transactionStatus">Status</label>
+
+          <select
+            id="transactionStatus"
+            name="status"
+            [(ngModel)]="transactionForm.status">
+
+            <option value="completed">Completed</option>
+            <option value="pending">Pending</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+          <label for="transactionDescription">Description</label>
+
+          <textarea
+            id="transactionDescription"
+            name="description"
+            [(ngModel)]="transactionForm.description"
+            rows="3"
+            placeholder="Optional description">
+          </textarea>
+        </div>
+
+        <!-- Reference -->
+        <div class="form-group">
+          <label for="transactionReference">Reference Number</label>
+
+          <input
+            id="transactionReference"
+            type="text"
+            name="reference_number"
+            [(ngModel)]="transactionForm.reference_number"
+            placeholder="Optional reference number">
+        </div>
+
+        @if (transactionError) {
+          <p class="transaction-form-error">{{ transactionError }}</p>
+        }
+
+        <div class="transaction-form-actions">
+          <button
+            type="button"
+            class="cancel-button"
+            (click)="closeCreateTransaction()"
+            [disabled]="savingTransaction">
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="save-button"
+            [disabled]="savingTransaction">
+
+            {{ savingTransaction ? 'Saving...' : 'Create Transaction' }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+}
   </main>
 </div>
 

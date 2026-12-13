@@ -1,0 +1,481 @@
+
+@use '../../../_variable' as *;
+
+.payment-container {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  padding-bottom: 90px;
+  color: $text-primary;
+}
+
+.payment-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+
+  .back-btn {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: $bg-card;
+    border: 1px solid $border;
+    border-radius: 12px;
+    color: $text-primary;
+    cursor: pointer;
+
+    svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  .header-info {
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    p {
+      margin: 5px 0 0;
+      color: $text-secondary;
+      font-size: 13px;
+    }
+  }
+}
+
+.message {
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  border-radius: 9px;
+  font-size: 13px;
+
+  &.error {
+    color: $danger;
+    background: rgba($danger, 0.1);
+  }
+
+  &.success {
+    color: $success;
+    background: rgba($success, 0.1);
+  }
+}
+
+.payment-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 4px;
+  margin-bottom: 18px;
+  background: $bg-secondary;
+  border-radius: 11px;
+
+  button {
+    flex: 1;
+    padding: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: $text-secondary;
+    font-size: 13px;
+    cursor: pointer;
+
+    span {
+      margin-left: 5px;
+      color: inherit;
+    }
+
+    &.active {
+      background: $bg-surface;
+      color: $primary;
+    }
+  }
+}
+
+.loading-state,
+.empty-state {
+  padding: 35px 15px;
+  text-align: center;
+  color: $text-secondary;
+  font-size: 13px;
+}
+
+.empty-state {
+  h3 {
+    margin: 0 0 8px;
+    color: $text-primary;
+    font-size: 16px;
+  }
+
+  p {
+    margin: 0;
+    line-height: 1.5;
+  }
+}
+
+.payment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.payment-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  text-align: left;
+  background: $bg-secondary;
+  border: 1px solid $border;
+  border-radius: 12px;
+  color: $text-primary;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $border-light;
+  }
+}
+
+.payment-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: $bg-surface;
+  color: $primary;
+  font-size: 13px;
+  font-weight: 600;
+
+  &.icon-upi,
+  &.icon-wallet {
+    color: $secondary;
+  }
+
+  &.icon-credit_card,
+  &.icon-debit_card {
+    color: $info;
+  }
+}
+
+.payment-info {
+  flex: 1;
+  min-width: 0;
+
+  h3 {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  p {
+    margin: 5px 0 0;
+    color: $text-secondary;
+    font-size: 12px;
+  }
+}
+
+.payment-account {
+  max-width: 145px;
+  text-align: right;
+
+  span {
+    display: block;
+    margin-bottom: 5px;
+    color: $text-muted;
+    font-size: 10px;
+  }
+
+  strong {
+    display: block;
+    overflow: hidden;
+    color: $text-tertiary;
+    font-size: 12px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.row-arrow {
+  color: $text-muted;
+  font-size: 23px;
+}
+
+.add-fab {
+  position: fixed;
+  right: 28px;
+  bottom: 28px;
+  z-index: 5;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: $primary;
+  color: $text-inverse;
+  cursor: pointer;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.3);
+
+  svg {
+    width: 23px;
+    height: 23px;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.7);
+  overflow-y: auto;
+}
+
+.payment-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  padding: 22px;
+  overflow-y: auto;
+  background: $bg-secondary;
+  border: 1px solid $border;
+  border-radius: 16px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 6px 0 0;
+    color: $text-secondary;
+    font-size: 12px;
+  }
+}
+
+.close-btn {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: $bg-surface;
+  color: $text-secondary;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.details-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid $border;
+
+  h3 {
+    margin: 0 0 7px;
+    font-size: 16px;
+  }
+}
+
+.status {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: rgba($success, 0.12);
+  color: $success;
+  font-size: 11px;
+
+  &.inactive {
+    background: rgba($danger, 0.12);
+    color: $danger;
+  }
+}
+
+.details-list {
+  padding: 10px 0;
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 11px 0;
+  border-bottom: 1px solid $border;
+
+  span {
+    color: $text-secondary;
+    font-size: 12px;
+  }
+
+  strong {
+    max-width: 60%;
+    color: $text-primary;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  &.description-item {
+    flex-direction: column;
+    gap: 8px;
+
+    strong {
+      max-width: 100%;
+      text-align: left;
+      line-height: 1.5;
+    }
+  }
+}
+
+.details-actions,
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+
+  button {
+    flex: 1;
+    min-height: 42px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+}
+
+.edit-btn,
+.save-btn {
+  border: 0;
+  background: $primary;
+  color: $text-inverse;
+}
+
+.status-btn {
+  border: 1px solid $border-light;
+  background: $bg-surface;
+  color: $danger;
+
+  &.activate-btn {
+    color: $success;
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 17px;
+
+  label {
+    color: $text-tertiary;
+    font-size: 12px;
+    font-weight: 500;
+
+    span {
+      color: $text-muted;
+      font-weight: 400;
+    }
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid $border;
+    border-radius: 9px;
+    outline: none;
+    background: $bg-input;
+    color: $text-primary;
+    font-family: $font-primary;
+    font-size: 13px;
+
+    &:focus {
+      border-color: $border-focus;
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  option {
+    background: $bg-secondary;
+    color: $text-primary;
+  }
+}
+
+.cancel-btn {
+  border: 1px solid $border-light;
+  background: $bg-surface;
+  color: $text-primary;
+}
+
+.save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+  .payment-row {
+    gap: 9px;
+    padding: 12px 9px;
+  }
+
+  .payment-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .payment-account {
+    max-width: 105px;
+  }
+
+  .payment-account span {
+    font-size: 9px;
+  }
+
+  .payment-account strong {
+    font-size: 10px;
+  }
+
+  .add-fab {
+    right: 20px;
+    bottom: 20px;
+  }
+
+  .payment-modal {
+    padding: 18px;
+  }
+}

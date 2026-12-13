@@ -1,0 +1,71 @@
+
+@use '../../../_variable' as *;
+
+.tag-container { position: relative; width: 100%; min-height: 100%; padding: 20px; color: $text-primary; }
+
+.tag-header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+.tag-header h2 { margin: 0; font-size: 21px; font-weight: 600; }
+.tag-header p { margin: 5px 0 0; color: $text-secondary; font-size: 13px; }
+.back-btn, .close-btn { display: flex; align-items: center; justify-content: center; border: 1px solid $border; background: $bg-card; color: $text-primary; cursor: pointer; }
+.back-btn { width: 38px; height: 38px; border-radius: 10px; font-size: 25px; }
+.close-btn { width: 32px; height: 32px; border-radius: 8px; font-size: 22px; }
+
+.message { padding: 11px 14px; margin-bottom: 14px; border-radius: 8px; font-size: 13px; }
+.message.error { background: rgba(220, 70, 70, .12); color: $danger; }
+.message.success { background: rgba(50, 180, 110, .12); color: $success; }
+
+.tag-toolbar { display: flex; align-items: center; gap: 15px; margin-bottom: 18px; }
+.search-box { flex: 1; }
+.search-box input { width: 100%; padding: 12px 14px; border: 1px solid $border; border-radius: 9px; outline: none; background: $bg-input; color: $text-primary; font-size: 13px; }
+.search-box input:focus { border-color: $border-focus; }
+.tag-count { color: $text-tertiary; font-size: 12px; white-space: nowrap; }
+
+.loading-state, .empty-state { padding: 50px 15px; text-align: center; color: $text-secondary; font-size: 13px; }
+.empty-state h3 { margin: 0 0 8px; color: $text-primary; font-size: 16px; }
+.empty-state p { margin: 0; line-height: 1.5; }
+
+.tag-list { display: flex; flex-direction: column; }
+.tag-row { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 15px 5px; border-bottom: 1px solid $border; }
+.tag-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tag-info strong { overflow: hidden; color: $text-primary; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.tag-color { flex-shrink: 0; width: 13px; height: 13px; border-radius: 50%; }
+.tag-actions { display: flex; gap: 8px; }
+.edit-btn, .delete-btn { padding: 7px 12px; border: 1px solid $border; border-radius: 7px; background: $bg-card; cursor: pointer; font-size: 12px; }
+.edit-btn { color: $text-primary; }
+.delete-btn { border-color: transparent; background: rgba(220, 70, 70, .1); color: $danger; }
+
+.add-fab { position: fixed; right: 30px; bottom: 30px; z-index: 5; display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; border: 0; border-radius: 50%; background: $primary; color: $text-inverse; font-size: 30px; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 0, 0, .3); }
+
+.modal-overlay { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(0, 0, 0, .7); }
+.tag-modal { width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 22px; border: 1px solid $border; border-radius: 16px; background: $bg-secondary; }
+.modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+.modal-header h3 { margin: 0; color: $text-primary; font-size: 17px; }
+.modal-header p { margin: 5px 0 0; color: $text-secondary; font-size: 12px; }
+
+.form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.form-group label, .tag-preview label { color: $text-secondary; font-size: 12px; }
+.form-group input { width: 100%; padding: 11px 12px; border: 1px solid $border; border-radius: 8px; outline: none; background: $bg-input; color: $text-primary; font: inherit; font-size: 13px; }
+.form-group input:focus { border-color: $border-focus; }
+
+.color-options { display: flex; flex-wrap: wrap; gap: 12px; }
+.color-option { width: 30px; height: 30px; border: 2px solid transparent; border-radius: 50%; cursor: pointer; }
+.color-option.selected { outline: 2px solid $primary; outline-offset: 3px; }
+
+.tag-preview { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 13px; margin-bottom: 18px; border: 1px solid $border; border-radius: 9px; background: $bg-card; }
+.preview-tag { max-width: 70%; overflow: hidden; padding: 6px 12px; border-radius: 20px; color: $text-inverse; font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+
+.form-actions { display: flex; gap: 10px; margin-top: 18px; }
+.cancel-btn, .save-btn { flex: 1; padding: 11px; border: 1px solid $border; border-radius: 8px; cursor: pointer; font-size: 13px; }
+.cancel-btn { background: $bg-card; color: $text-primary; }
+.save-btn { border-color: $primary; background: $primary; color: $text-inverse; }
+.save-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+@media (max-width: 520px) {
+  .tag-container { padding: 15px; }
+  .tag-header h2 { font-size: 18px; }
+  .tag-row { gap: 8px; }
+  .tag-actions { gap: 5px; }
+  .edit-btn, .delete-btn { padding: 7px 9px; }
+  .tag-modal { padding: 17px; }
+  .add-fab { right: 20px; bottom: 20px; }
+}

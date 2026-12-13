@@ -1,0 +1,456 @@
+
+@use '../../../_variable' as *;
+
+.transactions-page {
+  width: 100%;
+  color: $text-primary;
+  padding-bottom: 40px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+
+  h2 { margin: 0; font-size: 22px; font-weight: 600; }
+  p { margin: 6px 0 0; color: $text-secondary; font-size: 13px; }
+}
+
+.date-controls {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.date-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  label { color: $text-secondary; font-size: 12px; }
+
+  select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid $bg-surface;
+    border-radius: $radius-md;
+    background: $bg-card;
+    color: $text-primary;
+    font: inherit;
+    outline: none;
+  }
+}
+
+.summary-section,
+.transaction-section {
+  margin-bottom: 28px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+
+  h3 { margin: 0; font-size: 16px; font-weight: 600; }
+  p { margin: 5px 0 0; color: $text-secondary; font-size: 12px; }
+}
+
+.loading-text { color: $text-secondary; font-size: 12px; }
+
+.summary-values {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.summary-item {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  strong { font-size: 15px; overflow-wrap: anywhere; }
+}
+
+.summary-label { color: $text-secondary; font-size: 12px; }
+.income { color: #48C78E !important; }
+.expense { color: #E58A65 !important; }
+
+.summary-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: $bg-card;
+  border-radius: $radius-lg;
+}
+
+.bar-item { display: flex; flex-direction: column; gap: 8px; }
+
+.bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: $text-secondary;
+  font-size: 12px;
+
+  span:last-child { color: $text-primary; font-weight: 500; }
+}
+
+.bar-track {
+  width: 100%;
+  height: 8px;
+  background: $bg-surface;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+
+.received-bar { background: #48C78E; }
+.spent-bar { background: #E58A65; }
+.balance-bar { background: $primary; }
+
+.transaction-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.transaction-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid $bg-surface;
+}
+
+.transaction-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: white;
+
+  :deep(svg) { width: 21px; height: 21px; }
+}
+
+.transaction-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  strong { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  span { color: $text-secondary; font-size: 11px; }
+  .transaction-date { font-size: 10px; }
+}
+
+.transaction-status {
+  width: fit-content;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: $bg-surface;
+  font-size: 10px !important;
+
+  &.completed { color: #48C78E; }
+}
+
+.transaction-amount {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.empty-state,
+.summary-loading,
+.loading-more,
+.end-message {
+  padding: 24px 12px;
+  text-align: center;
+  color: $text-secondary;
+  font-size: 13px;
+}
+
+.empty-state p { margin: 6px 0 0; font-size: 12px; }
+
+.loading-more {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.loader {
+  width: 17px;
+  height: 17px;
+  border: 2px solid $bg-surface;
+  border-top-color: $primary;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.error-message {
+  padding: 14px;
+  color: #E58A65;
+  text-align: center;
+  font-size: 12px;
+
+  button {
+    margin-left: 8px;
+    border: 0;
+    background: transparent;
+    color: $primary;
+    cursor: pointer;
+  }
+}
+
+.end-message { font-size: 11px; }
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (min-width: 700px) {
+  .transactions-page { max-width: 900px; }
+  .summary-values { max-width: 650px; }
+  .transaction-item { gap: 16px; }
+}
+
+.transaction-item {
+  cursor: pointer;
+  transition: background 0.2s ease;
+  border-radius: 8px;
+
+  &:hover {
+    background: $bg-card;
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.7);
+  overflow-y: auto;
+}
+
+.transaction-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 22px;
+  background: $bg-secondary;
+  border: 1px solid $bg-surface;
+  border-radius: $radius-lg;
+  color: $text-primary;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+
+  h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  p {
+    margin: 5px 0 0;
+    color: $text-secondary;
+    font-size: 12px;
+  }
+}
+
+.close-button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: $bg-surface;
+  color: $text-primary;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.detail-amount {
+  margin-bottom: 8px;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.detail-title {
+  margin: 0 0 22px;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.detail-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid $bg-surface;
+
+  span {
+    color: $text-secondary;
+    font-size: 12px;
+  }
+
+  strong {
+    max-width: 60%;
+    text-align: right;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
+
+.description-row {
+  flex-direction: column;
+
+  strong {
+    max-width: 100%;
+    text-align: left;
+  }
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+
+  button {
+    flex: 1;
+  }
+}
+
+.primary-button,
+.secondary-button,
+.delete-button {
+  min-height: 42px;
+  padding: 10px 14px;
+  border-radius: $radius-md;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.primary-button {
+  border: 0;
+  background: $primary;
+  color: $bg-primary;
+}
+
+.secondary-button {
+  border: 1px solid $bg-surface;
+  background: transparent;
+  color: $text-primary;
+}
+
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+
+  label {
+    color: $text-secondary;
+    font-size: 12px;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid $bg-surface;
+    border-radius: $radius-md;
+    outline: none;
+    background: $bg-card;
+    color: $text-primary;
+    font: inherit;
+    font-size: 13px;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: $primary;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}
+
+.delete-button {
+  width: 100%;
+  margin-top: 12px;
+  border: 1px solid #A94D4D;
+  background: transparent;
+  color: #E58A65;
+}
+
+.modal-error {
+  margin: 12px 0 0;
+  color: #E58A65;
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .transaction-modal {
+    max-width: none;
+    max-height: 92vh;
+    border-radius: 18px 18px 0 0;
+    padding: 20px 16px;
+  }
+}

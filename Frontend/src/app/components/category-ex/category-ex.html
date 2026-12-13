@@ -1,0 +1,137 @@
+
+<div class="category-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Categories</h2>
+      <p>Organise your income and expenses.</p>
+    </div>
+    <button class="add-button" type="button" (click)="openCreateForm()">+ Add Category</button>
+  </div>
+
+  <div class="type-tabs">
+    <button type="button" [class.active]="selectedType === 'expense'" (click)="selectedType = 'expense'">Expenses</button>
+    <button type="button" [class.active]="selectedType === 'income'" (click)="selectedType = 'income'">Income</button>
+  </div>
+
+  <div class="category-toolbar">
+    <input type="text" [(ngModel)]="searchTerm" placeholder="Search categories..." />
+    <div class="status-tabs">
+      <button type="button" [class.active]="statusFilter === 'active'" (click)="statusFilter = 'active'">Active</button>
+      <button type="button" [class.active]="statusFilter === 'inactive'" (click)="statusFilter = 'inactive'">Inactive</button>
+    </div>
+  </div>
+
+  <div class="category-list">
+    <div class="loading-state" *ngIf="isLoading">Loading categories...</div>
+
+    <div class="empty-state" *ngIf="!isLoading && filteredCategories.length === 0">
+      No categories found.
+    </div>
+
+    <div class="category-item" *ngFor="let category of filteredCategories">
+      <div class="category-icon" [style.background]="category.color || '#64748B'">
+        <span class="icon-svg" [innerHTML]="getIconSvg(category.icon)"></span>
+      </div>
+
+      <div class="category-info">
+        <h4>{{ category.name }}</h4>
+        <p>{{ category.description || 'No description' }}</p>
+      </div>
+
+      <div class="category-actions">
+        <button type="button" class="edit-button" (click)="openEditForm(category)">Edit</button>
+        <button type="button" class="status-button" (click)="changeCategoryStatus(category)">{{ category.is_active ? 'Deactivate' : 'Activate' }}</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-overlay" *ngIf="showForm" (click)="closeForm()">
+    <div class="category-form" (click)="$event.stopPropagation()">
+
+      <div class="form-header">
+        <div>
+          <h3>{{ isEditing ? 'Edit Category' : 'Create Category' }}</h3>
+          <p>{{ isEditing ? 'Update your category details.' : 'Create a new category for your expenses or income.' }}</p>
+        </div>
+        <button type="button" class="close-button" (click)="closeForm()">×</button>
+      </div>
+
+      <div class="form-body">
+
+        <div class="form-group">
+          <label>Category Name</label>
+          <input type="text" [(ngModel)]="formData.name" placeholder="Example: Food, Shopping, Salary" maxlength="100" />
+        </div>
+
+        <div class="form-group">
+          <label>Category Type</label>
+          <div class="type-options">
+            <button type="button" [disabled]="isEditing" [class.selected]="formData.category_type === 'expense'" (click)="formData.category_type = 'expense'">Expense</button>
+            <button type="button" [disabled]="isEditing" [class.selected]="formData.category_type === 'income'" (click)="formData.category_type = 'income'">Income</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Choose Icon</label>
+
+          <div class="icon-search-box">
+            <input type="text" [(ngModel)]="iconSearch" placeholder="Search icons... (e.g. food, plane, wallet)" autocomplete="off" />
+
+            <div class="selected-icon-preview" [style.background]="formData.color">
+              <span class="icon-svg" [innerHTML]="getIconSvg(formData.icon)"></span>
+            </div>
+          </div>
+
+          <div class="icon-results" *ngIf="iconSearch.trim()">
+            <button type="button" class="icon-result" *ngFor="let icon of filteredIcons" [class.selected]="formData.icon === icon" (click)="selectIcon(icon)" [title]="icon">
+              <span class="icon-svg" [innerHTML]="getIconSvg(icon)"></span>
+              <span>{{ icon }}</span>
+            </button>
+
+            <p class="no-icons" *ngIf="filteredIcons.length === 0">No matching icons found.</p>
+          </div>
+
+          <small>Search and select an icon. Showing up to 10 matching results.</small>
+        </div>
+
+        <div class="form-group">
+          <label>Choose Color</label>
+
+          <div class="color-grid" *ngIf="colors.length > 0">
+            <button type="button" class="color-option" *ngFor="let color of colors" [style.background]="color.hex_code" [class.selected]="formData.color === color.hex_code" [attr.aria-label]="color.name" [title]="color.name" (click)="formData.color = color.hex_code">
+              <span class="icon-svg" [innerHTML]="getIconSvg(formData.icon)"></span>
+            </button>
+          </div>
+
+          <p class="no-colors" *ngIf="colors.length === 0">No category colors are available. Check the color palette records in your database.</p>
+
+          <div class="color-preview">
+            <span>Preview</span>
+            <div class="preview-category">
+              <div class="preview-icon" [style.background]="formData.color">
+                <span class="icon-svg" [innerHTML]="getIconSvg(formData.icon)"></span>
+              </div>
+              <strong>{{ formData.name || 'Category name' }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Description <span class="optional-label">Optional</span></label>
+          <textarea [(ngModel)]="formData.description" placeholder="Add a short description..." rows="3"></textarea>
+        </div>
+
+        <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+      </div>
+
+      <div class="form-footer">
+        <button type="button" class="cancel-button" (click)="closeForm()">Cancel</button>
+        <button type="button" class="save-button" [disabled]="isSaving" (click)="saveCategory()">{{ isSaving ? 'Saving...' : isEditing ? 'Update Category' : 'Create Category' }}</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

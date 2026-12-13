@@ -34,9 +34,12 @@ def _validate_categories(db: Session, user_id: int, categories, amount: Decimal)
 
 
 def _budget_data(db: Session, budget: Budget):
-    categories = db.query(BudgetCategory).filter(
+    categories = db.query(BudgetCategory, Category).join(
+        Category, BudgetCategory.category_id == Category.id
+    ).filter(
         BudgetCategory.budget_id == budget.id,
-        BudgetCategory.user_id == budget.user_id
+        BudgetCategory.user_id == budget.user_id,
+        Category.user_id == budget.user_id
     ).all()
 
     return {
@@ -50,9 +53,18 @@ def _budget_data(db: Session, budget: Budget):
         "is_active": budget.is_active,
         "created_at": budget.created_at,
         "updated_at": budget.updated_at,
-        "categories": categories
+        "categories": [
+            {
+                "id": budget_category.id,
+                "category_id": budget_category.category_id,
+                "category_name": category.name,
+                "icon": category.icon,
+                "color": category.background_color,
+                "allocated_amount": budget_category.allocated_amount
+            }
+            for budget_category, category in categories
+        ]
     }
-
 
 def get_budgets(db: Session, user_id: int):
     budgets = db.query(Budget).filter(

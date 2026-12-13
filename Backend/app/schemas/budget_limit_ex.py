@@ -37,6 +37,9 @@ class BudgetCategoryResponse(BaseModel):
 
     id: int
     category_id: int
+    category_name: str
+    icon: str | None
+    color: str | None
     allocated_amount: Decimal
 
 

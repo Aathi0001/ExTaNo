@@ -3,16 +3,23 @@ import { Component, EventEmitter, OnInit, Output, ChangeDetectorRef } from '@ang
 import { FormsModule } from '@angular/forms';
 import { ExpenseService } from '../../services/expense.service';
 import { Budget, BudgetForm } from '../../models/budget-limit-ex.model';
+import { Category } from '../../models/category-ex.model';
+import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-budget-limit-ex',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, HttpClientModule],
   templateUrl: './budget-limit-ex.html',
   styleUrl: './budget-limit-ex.scss'
 })
 export class BudgetLimitEx implements OnInit {
   @Output() back = new EventEmitter<void>();
+
+  categories: Category[] = [];
+iconDefinitions: Record<string, any[]> = {};
+private iconCache: Record<string, SafeHtml> = {};
 
   budgets: Budget[] = [];
   selectedBudget: Budget | null = null;
@@ -26,11 +33,66 @@ export class BudgetLimitEx implements OnInit {
 
   form: BudgetForm = this.emptyForm();
 
-  constructor(private expenseService: ExpenseService, private cdr: ChangeDetectorRef) {}
+  constructor(private expenseService: ExpenseService, private cdr: ChangeDetectorRef, private http: HttpClient, private sanitizer: DomSanitizer) {}
 
   ngOnInit(): void {
     this.loadBudgets();
+  this.loadCategories();
+   this.loadIconDefinitions();
   }
+statusFilter: 'active' | 'inactive' = 'active';
+
+loadIconDefinitions(): void {
+  this.http.get<Record<string, any[]>>('assets/icons-nodes.json').subscribe({
+    next: (data) => { this.iconDefinitions = data; this.iconCache = {}; this.cdr.detectChanges(); },
+    error: (error) => console.error('Unable to load icon definitions:', error)
+  });
+}
+
+get filteredBudgets(): Budget[] {
+  return this.budgets.filter(budget => budget.is_active === (this.statusFilter === 'active'));
+}
+
+loadCategories(): void {
+  this.expenseService.getCategories().subscribe({
+    next: (data) => { this.categories = data.filter(category => category.is_active); this.cdr.detectChanges(); },
+    error: () => { this.categories = []; this.cdr.detectChanges(); }
+  });
+}
+
+addCategory(categoryId: number): void {
+  if (!this.form.categories.some(category => category.category_id === categoryId)) this.form.categories.push({ category_id: categoryId, allocated_amount: 0 });
+}
+
+removeCategory(categoryId: number): void {
+  this.form.categories = this.form.categories.filter(category => category.category_id !== categoryId);
+}
+
+getCategoryDetails(categoryId: number): Category | undefined {
+  return this.categories.find(category => category.id === categoryId);
+}
+
+getIconSvg(iconName: string | null): SafeHtml {
+  const name = iconName || 'tag';
+  if (this.iconCache[name]) return this.iconCache[name];
+
+  const nodes = this.iconDefinitions[name];
+  if (!nodes) return this.sanitizer.bypassSecurityTrustHtml('');
+
+  const allowedTags = ['path', 'circle', 'line', 'polyline', 'polygon', 'rect', 'ellipse'];
+  const allowedAttributes = ['d', 'cx', 'cy', 'r', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'points', 'width', 'height', 'rx', 'ry', 'transform', 'fill', 'stroke', 'strokeWidth', 'strokeLinecap', 'strokeLinejoin', 'opacity', 'fillRule', 'clipRule'];
+
+  const elements = nodes.map(([tag, attributes]) => {
+    if (!allowedTags.includes(tag)) return '';
+    const attrs = Object.entries(attributes).filter(([key]) => allowedAttributes.includes(key)).map(([key, value]) => `${key.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase())}="${String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"`).join(' ');
+    return `<${tag} ${attrs}></${tag}>`;
+  }).join('');
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${elements}</svg>`;
+
+  this.iconCache[name] = this.sanitizer.bypassSecurityTrustHtml(svg);
+  return this.iconCache[name];
+}
 
   emptyForm(): BudgetForm {
     const today = new Date();
@@ -121,24 +183,15 @@ export class BudgetLimitEx implements OnInit {
       return;
     }
 
+    if (this.form.categories.some(category => category.allocated_amount <= 0)) { this.errorMessage = 'Please enter a valid allocation for every selected category.'; return; }
+if (this.form.categories.reduce((total, category) => total + Number(category.allocated_amount), 0) > this.form.amount) { this.errorMessage = 'Category allocations cannot exceed the budget amount.'; return; }
+
     this.saving = true;
     this.errorMessage = '';
 
     const request = this.editingBudgetId
-      ? this.expenseService.updateBudget(this.editingBudgetId, {
-          name: this.form.name.trim(),
-          amount: this.form.amount,
-          period_type: this.form.period_type,
-          start_date: this.form.start_date,
-          end_date: this.form.end_date,
-          description: this.form.description || null
-        })
-      : this.expenseService.createBudget({
-          ...this.form,
-          name: this.form.name.trim(),
-          description: this.form.description || null,
-          categories: []
-        });
+  ? this.expenseService.updateBudget(this.editingBudgetId, { ...this.form, name: this.form.name.trim(), description: this.form.description || null })
+  : this.expenseService.createBudget({ ...this.form, name: this.form.name.trim(), description: this.form.description || null });
 
     request.subscribe({
       next: (budget) => {

@@ -1,0 +1,81 @@
+
+<div class="tag-container">
+  <header class="tag-header">
+    <button type="button" class="back-btn" (click)="back.emit()">‹</button>
+    <div>
+      <h2>Tags</h2>
+      <p>Organise your transactions with tags</p>
+    </div>
+  </header>
+
+  <div class="message error" *ngIf="errorMessage && !showForm">{{ errorMessage }}</div>
+  <div class="message success" *ngIf="successMessage">{{ successMessage }}</div>
+
+  <div class="tag-toolbar">
+    <div class="search-box">
+      <input type="text" [(ngModel)]="searchText" placeholder="Search tags...">
+    </div>
+    <span class="tag-count">{{ filteredTags.length }} tags</span>
+  </div>
+
+  <div class="loading-state" *ngIf="loading">Loading tags...</div>
+
+  <div class="empty-state" *ngIf="!loading && filteredTags.length === 0">
+    <h3>{{ searchText ? 'No matching tags' : 'No tags created yet' }}</h3>
+    <p>{{ searchText ? 'Try another search term.' : 'Create tags to organise your transactions.' }}</p>
+  </div>
+
+  <div class="tag-list" *ngIf="!loading && filteredTags.length > 0">
+    <div class="tag-row" *ngFor="let tag of filteredTags">
+      <div class="tag-info">
+        <span class="tag-color" [style.background]="tag.color || '#808080'"></span>
+        <strong>{{ tag.name }}</strong>
+      </div>
+      <div class="tag-actions">
+        <button type="button" class="edit-btn" (click)="openEditForm(tag)" title="Edit tag">Edit</button>
+        <button type="button" class="delete-btn" (click)="deleteTag(tag)" title="Delete tag">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="add-fab" (click)="openCreateForm()" aria-label="Add tag">+</button>
+</div>
+
+<!-- Create / Edit Modal -->
+<div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
+  <div class="tag-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h3>{{ isEditing ? 'Edit Tag' : 'Create Tag' }}</h3>
+        <p>{{ isEditing ? 'Update your tag details' : 'Add a new transaction tag' }}</p>
+      </div>
+      <button type="button" class="close-btn" (click)="closeForm()">×</button>
+    </div>
+
+    <form (ngSubmit)="saveTag()">
+      <div class="form-group">
+        <label>Tag Name *</label>
+        <input type="text" name="name" [(ngModel)]="formData.name" placeholder="e.g. Personal, Travel, Important" required maxlength="50">
+      </div>
+
+      <div class="form-group">
+        <label>Tag Colour</label>
+        <div class="color-options">
+          <button type="button" class="color-option" *ngFor="let color of colors" [style.background]="color" [class.selected]="formData.color === color" [attr.aria-label]="color" [title]="color" (click)="formData.color = color"></button>
+        </div>
+      </div>
+
+      <div class="tag-preview">
+        <label>Preview</label>
+        <span class="preview-tag" [style.background]="formData.color || '#808080'">{{ formData.name || 'Tag name' }}</span>
+      </div>
+
+      <div class="message error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+      <div class="form-actions">
+        <button type="button" class="cancel-btn" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="save-btn" [disabled]="saving">{{ saving ? 'Saving...' : (isEditing ? 'Update' : 'Create') }}</button>
+      </div>
+    </form>
+  </div>
+</div>

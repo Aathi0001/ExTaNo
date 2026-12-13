@@ -1,0 +1,189 @@
+
+<div class="recurring-container">
+  <header class="recurring-header">
+    <button type="button" class="back-btn" (click)="back.emit()">
+      <i class="icon icon-arrow-left"></i>
+    </button>
+    <div>
+      <h2>Recurring Transactions</h2>
+      <p>Manage your scheduled income and expenses</p>
+    </div>
+  </header>
+
+  <div class="message error" *ngIf="errorMessage">{{ errorMessage }}</div>
+  <div class="message success" *ngIf="successMessage">{{ successMessage }}</div>
+
+  <div class="recurring-tabs">
+    <button type="button" [class.active]="selectedTab === 'active'" (click)="selectedTab = 'active'">
+      Active <span>{{ activeCount }}</span>
+    </button>
+    <button type="button" [class.active]="selectedTab === 'inactive'" (click)="selectedTab = 'inactive'">
+      Inactive <span>{{ inactiveCount }}</span>
+    </button>
+  </div>
+
+  <div class="loading-state" *ngIf="loading">Loading recurring transactions...</div>
+
+  <div class="empty-state" *ngIf="!loading && filteredTransactions.length === 0">
+    <h3>No {{ selectedTab }} recurring transactions</h3>
+    <p>{{ selectedTab === 'active' ? 'Create a recurring transaction to schedule regular income or expenses.' : 'Deactivated recurring transactions will appear here.' }}</p>
+  </div>
+
+  <div class="recurring-list" *ngIf="!loading && filteredTransactions.length > 0">
+    <button type="button" class="recurring-row" *ngFor="let item of filteredTransactions" (click)="openDetails(item)">
+      <div class="transaction-icon" [style.background]="item.category_color || '#383838'">
+        <span>{{ item.transaction_type === 'income' ? '↙' : '↗' }}</span>
+      </div>
+      <div class="transaction-info">
+        <strong>{{ item.title }}</strong>
+        <span>{{ item.frequency | titlecase }} · {{ item.category_name || 'Uncategorized' }}</span>
+        <small>{{ item.account_name }} · Next: {{ item.next_due_date | date:'mediumDate' }}</small>
+      </div>
+      <div class="transaction-amount" [class.income]="item.transaction_type === 'income'">
+        <strong>{{ item.transaction_type === 'income' ? '+' : '-' }}{{ item.amount | currency:'INR':'symbol':'1.2-2' }}</strong>
+        <span>{{ item.transaction_type | titlecase }}</span>
+      </div>
+      <span class="row-arrow">›</span>
+    </button>
+  </div>
+
+  <button type="button" class="add-fab" (click)="openCreateForm()" aria-label="Add recurring transaction">+</button>
+</div>
+
+<!-- Details Modal -->
+<div class="modal-overlay" *ngIf="showDetails && selectedTransaction" (click)="closeDetails()">
+  <div class="recurring-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h3>Recurring Transaction</h3>
+        <p>Transaction details</p>
+      </div>
+      <button type="button" class="close-btn" (click)="closeDetails()">×</button>
+    </div>
+
+    <div class="details-heading">
+      <div class="transaction-icon large" [style.background]="selectedTransaction.category_color || '#383838'">
+        <span>{{ selectedTransaction.transaction_type === 'income' ? '↙' : '↗' }}</span>
+      </div>
+      <div>
+        <h3>{{ selectedTransaction.title }}</h3>
+        <strong [class.income]="selectedTransaction.transaction_type === 'income'">
+          {{ selectedTransaction.transaction_type === 'income' ? '+' : '-' }}{{ selectedTransaction.amount | currency:'INR':'symbol':'1.2-2' }}
+        </strong>
+      </div>
+      <span class="status" [class.inactive]="!selectedTransaction.is_active">{{ selectedTransaction.is_active ? 'Active' : 'Inactive' }}</span>
+    </div>
+
+    <div class="details-list">
+      <div class="detail-item"><span>Type</span><strong>{{ selectedTransaction.transaction_type | titlecase }}</strong></div>
+      <div class="detail-item"><span>Frequency</span><strong>{{ selectedTransaction.frequency | titlecase }}</strong></div>
+      <div class="detail-item"><span>Category</span><strong>{{ selectedTransaction.category_name || 'Uncategorized' }}</strong></div>
+      <div class="detail-item"><span>Account</span><strong>{{ selectedTransaction.account_name }}</strong></div>
+      <div class="detail-item"><span>Payment Method</span><strong>{{ selectedTransaction.payment_method_name || 'Not linked' }}</strong></div>
+      <div class="detail-item"><span>Start Date</span><strong>{{ selectedTransaction.start_date | date:'mediumDate' }}</strong></div>
+      <div class="detail-item"><span>End Date</span><strong>{{ selectedTransaction.end_date ? (selectedTransaction.end_date | date:'mediumDate') : 'No end date' }}</strong></div>
+      <div class="detail-item"><span>Next Due Date</span><strong>{{ selectedTransaction.next_due_date | date:'mediumDate' }}</strong></div>
+      <div class="detail-item"><span>Description</span><strong>{{ selectedTransaction.description || 'No description' }}</strong></div>
+    </div>
+
+    <div class="details-actions">
+      <button type="button" class="edit-btn" (click)="openEditForm()">Edit</button>
+      <button type="button" class="status-btn" [class.activate]="!selectedTransaction.is_active" (click)="toggleTransactionStatus()">
+        {{ selectedTransaction.is_active ? 'Deactivate' : 'Activate' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Create / Edit Modal -->
+<div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
+  <div class="recurring-modal form-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h3>{{ isEditing ? 'Edit' : 'Create' }} Recurring Transaction</h3>
+        <p>Configure your recurring schedule</p>
+      </div>
+      <button type="button" class="close-btn" (click)="closeForm()">×</button>
+    </div>
+
+    <form (ngSubmit)="saveRecurringTransaction()">
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" name="title" [(ngModel)]="formData.title" placeholder="e.g. Monthly Salary" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Transaction Type *</label>
+          <select name="transaction_type" [(ngModel)]="formData.transaction_type">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Amount *</label>
+          <input type="number" name="amount" [(ngModel)]="formData.amount" min="0.01" step="0.01" placeholder="0.00" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Category</label>
+        <select name="category_id" [(ngModel)]="formData.category_id">
+          <option [ngValue]="null">No category</option>
+          <option *ngFor="let category of activeCategories" [ngValue]="category.id">{{ category.name }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Account *</label>
+        <select name="account_id" [(ngModel)]="formData.account_id" required>
+          <option [ngValue]="0" disabled>Select account</option>
+          <option *ngFor="let account of activeAccounts" [ngValue]="account.id">{{ account.name }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select name="payment_method_id" [(ngModel)]="formData.payment_method_id">
+          <option [ngValue]="null">No payment method</option>
+          <option *ngFor="let method of activePaymentMethods" [ngValue]="method.id">{{ method.name }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Frequency *</label>
+        <select name="frequency" [(ngModel)]="formData.frequency">
+          <option *ngFor="let frequency of frequencies" [value]="frequency">{{ frequency | titlecase }}</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Start Date *</label>
+          <input type="date" name="start_date" [(ngModel)]="formData.start_date" required>
+        </div>
+        <div class="form-group">
+          <label>Next Due Date *</label>
+          <input type="date" name="next_due_date" [(ngModel)]="formData.next_due_date" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>End Date</label>
+        <input type="date" name="end_date" [(ngModel)]="formData.end_date">
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" [(ngModel)]="formData.description" rows="3" placeholder="Optional description"></textarea>
+      </div>
+
+      <div class="message error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+      <div class="form-actions">
+        <button type="button" class="cancel-btn" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="save-btn" [disabled]="saving">{{ saving ? 'Saving...' : (isEditing ? 'Update' : 'Create') }}</button>
+      </div>
+    </form>
+  </div>
+</div>

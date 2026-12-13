@@ -1,0 +1,141 @@
+
+<div class="payment-container">
+
+  <div class="payment-header">
+    <button type="button" class="back-btn" (click)="back.emit()" aria-label="Back to Manage">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </button>
+    <div class="header-info">
+      <h2>Payment Methods</h2>
+      <p>Manage how you make payments</p>
+    </div>
+  </div>
+
+  <div class="message error" *ngIf="errorMessage">{{ errorMessage }}</div>
+  <div class="message success" *ngIf="successMessage">{{ successMessage }}</div>
+
+  <div class="payment-tabs">
+    <button type="button" [class.active]="selectedTab === 'active'" (click)="selectedTab = 'active'">Active <span>{{ activeCount }}</span></button>
+    <button type="button" [class.active]="selectedTab === 'inactive'" (click)="selectedTab = 'inactive'">Inactive <span>{{ inactiveCount }}</span></button>
+  </div>
+
+  <div class="loading-state" *ngIf="loading">Loading payment methods...</div>
+
+  <div class="payment-list" *ngIf="!loading">
+
+    <div class="empty-state" *ngIf="filteredPaymentMethods.length === 0">
+      <h3>No {{ selectedTab }} payment methods</h3>
+      <p>{{ selectedTab === 'active' ? 'Create a payment method to get started.' : 'There are no inactive payment methods.' }}</p>
+    </div>
+
+    <button type="button" class="payment-row" *ngFor="let method of filteredPaymentMethods" (click)="openPaymentMethodDetails(method)">
+      <div class="payment-icon" [ngClass]="'icon-' + method.method_type">{{ getMethodInitial(method.method_type) }}</div>
+      <div class="payment-info">
+        <h3>{{ method.name }}</h3>
+        <p>{{ getMethodTypeLabel(method.method_type) }}</p>
+      </div>
+      <div class="payment-account">
+        <span>Linked Account</span>
+        <strong>{{ method.account_name || 'No linked account' }}</strong>
+      </div>
+      <span class="row-arrow">›</span>
+    </button>
+
+  </div>
+
+  <button type="button" class="add-fab" (click)="openCreateForm()" aria-label="Add payment method">
+    <svg viewBox="0 0 24 24" fill="none"><path d="M12 3V10M12 14V21M3 12H10M14 12H21"/></svg>
+  </button>
+
+  <!-- PAYMENT METHOD DETAILS -->
+
+  <div class="modal-overlay" *ngIf="showDetails" (click)="closePaymentMethodDetails()">
+    <div class="payment-modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <h2>Payment Method Details</h2>
+          <p>View your payment method information</p>
+        </div>
+        <button type="button" class="close-btn" (click)="closePaymentMethodDetails()">×</button>
+      </div>
+
+      <ng-container *ngIf="selectedPaymentMethod">
+
+        <div class="details-heading">
+          <div class="payment-icon" [ngClass]="'icon-' + selectedPaymentMethod.method_type">{{ getMethodInitial(selectedPaymentMethod.method_type) }}</div>
+          <div>
+            <h3>{{ selectedPaymentMethod.name }}</h3>
+            <span class="status" [class.inactive]="!selectedPaymentMethod.is_active">{{ selectedPaymentMethod.is_active ? 'Active' : 'Inactive' }}</span>
+          </div>
+        </div>
+
+        <div class="details-list">
+          <div class="detail-item"><span>Payment Type</span><strong>{{ getMethodTypeLabel(selectedPaymentMethod.method_type) }}</strong></div>
+          <div class="detail-item"><span>Linked Account</span><strong>{{ selectedPaymentMethod.account_name || 'No linked account' }}</strong></div>
+          <div class="detail-item"><span>Created On</span><strong>{{ selectedPaymentMethod.created_at | date:'dd MMM yyyy' }}</strong></div>
+          <div class="detail-item"><span>Last Updated</span><strong>{{ selectedPaymentMethod.updated_at | date:'dd MMM yyyy' }}</strong></div>
+          <div class="detail-item description-item"><span>Description</span><strong>{{ selectedPaymentMethod.description || 'No description added' }}</strong></div>
+        </div>
+
+        <div class="details-actions">
+          <button type="button" class="edit-btn" (click)="editSelectedPaymentMethod()">Edit Payment Method</button>
+          <button type="button" class="status-btn" [class.activate-btn]="!selectedPaymentMethod.is_active" (click)="togglePaymentMethodStatus(selectedPaymentMethod)">{{ selectedPaymentMethod.is_active ? 'Deactivate Payment Method' : 'Reactivate Payment Method' }}</button>
+        </div>
+
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- CREATE / EDIT FORM -->
+
+  <div class="modal-overlay" *ngIf="showForm" (click)="closeForm()">
+    <div class="payment-modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <h2>{{ isEditing ? 'Edit Payment Method' : 'Create Payment Method' }}</h2>
+          <p>{{ isEditing ? 'Update your payment method details.' : 'Add a new payment method.' }}</p>
+        </div>
+        <button type="button" class="close-btn" (click)="closeForm()">×</button>
+      </div>
+
+      <form (ngSubmit)="savePaymentMethod()">
+
+        <div class="form-group">
+          <label>Payment Method Name</label>
+          <input type="text" name="name" [(ngModel)]="formData.name" placeholder="e.g. Google Pay" maxlength="100" required>
+        </div>
+
+        <div class="form-group">
+          <label>Payment Type</label>
+          <select name="method_type" [(ngModel)]="formData.method_type" required>
+            <option *ngFor="let type of methodTypes" [value]="type.value">{{ type.label }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Linked Account <span>(Optional)</span></label>
+          <select name="account_id" [(ngModel)]="formData.account_id">
+            <option [ngValue]="null">No linked account</option>
+            <option *ngFor="let account of activeAccounts" [ngValue]="account.id">{{ account.name }} ({{ account.account_type }})</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Description <span>(Optional)</span></label>
+          <textarea name="description" [(ngModel)]="formData.description" rows="3" placeholder="Add a short description"></textarea>
+        </div>
+
+        <div class="message error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+        <div class="modal-actions">
+          <button type="button" class="cancel-btn" (click)="closeForm()">Cancel</button>
+          <button type="submit" class="save-btn" [disabled]="saving">{{ saving ? 'Saving...' : (isEditing ? 'Save Changes' : 'Create Payment Method') }}</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+</div>

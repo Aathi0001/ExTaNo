@@ -1,6 +1,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
+from datetime import date
 
 from app.databases.connection import get_db
 from app.schemas.auth import CheckUsernameRequest, CheckUsernameResponse, RegisterRequest, RegisterResponse, LoginRequest, LoginResponse
@@ -18,6 +19,27 @@ from app.schemas.budget_limit_ex import BudgetCreate, BudgetUpdate, BudgetStatus
 from app.services.budget_limit_ex import get_budgets, get_budget, create_budget, update_budget, update_budget_status
 from app.models.expense import Budget
 
+
+from app.schemas.category import CategoryCreate, CategoryUpdate, CategoryStatusUpdate, CategoryResponse, ColorPaletteResponse
+from app.services.category import get_categories, get_category, get_category_colors, create_category, update_category, update_category_status
+from app.models.expense import Budget, Category
+from app.models.core import ColorPalette
+
+from app.schemas.payment_method_ex import PaymentMethodCreate, PaymentMethodUpdate, PaymentMethodStatusUpdate, PaymentMethodResponse
+from app.schemas.recurring_transaction_ex import RecurringTransactionCreate, RecurringTransactionUpdate, RecurringTransactionStatusUpdate, RecurringTransactionResponse
+from app.schemas.tags_ex import ExpenseTagCreate, ExpenseTagUpdate, ExpenseTagResponse
+from app.services.payment_method_ex import get_payment_methods, get_payment_method, create_payment_method, update_payment_method, update_payment_method_status
+from app.services.recurring_transaction_ex import get_recurring_transactions, get_recurring_transaction, create_recurring_transaction, update_recurring_transaction, update_recurring_transaction_status
+from app.services.tags_ex import get_expense_tags, get_expense_tag, create_expense_tag, update_expense_tag, delete_expense_tag
+from app.models.expense import PaymentMethod, RecurringTransaction, ExpenseTag
+
+from app.schemas.expense_overview import ExpenseOverviewResponse
+from app.services.expense_overview import get_expense_overview
+
+from app.schemas.expense_transaction import TransactionSummaryResponse, TransactionListResponse, TransactionCreateRequest, TransactionUpdateRequest, TransactionItemResponse
+from app.services.expense_transaction import get_transaction_summary, get_transactions, create_transaction, update_transaction, delete_transaction
+
+
 from app.utils.dependencies import get_current_user
 
 
@@ -28,6 +50,12 @@ auth_router = APIRouter(prefix="/api/auth", tags=["Authentication"])
 dashboard_router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
 account_router = APIRouter(prefix="/api/expenses/accounts", tags=["Expense Accounts"])
 budget_router = APIRouter(prefix="/api/expenses/budgets", tags=["Expense Budgets"])
+category_router = APIRouter(prefix="/api/expenses/categories", tags=["Expense Categories"])
+payment_method_router = APIRouter(prefix="/api/expenses/payment-methods", tags=["Expense Payment Methods"])
+recurring_transaction_router = APIRouter(prefix="/api/expenses/recurring-transactions", tags=["Recurring Transactions"])
+expense_tag_router = APIRouter(prefix="/api/expenses/tags", tags=["Expense Tags"])
+expense_overview_router = APIRouter(prefix="/api/expenses/overview", tags=["Expense Overview"])
+transaction_router = APIRouter(prefix="/api/expenses/transactions", tags=["Transactions"])
 
 
 # AUTHENTICATION
@@ -142,9 +170,234 @@ def change_budget_status(budget_id: int, data: BudgetStatusUpdate, db: Session =
     return update_budget_status(db, budget, data.is_active)
 
 
+#Category
+
+@category_router.get("/", response_model=list[CategoryResponse])
+def read_categories(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return get_categories(db, current_user.id)
+
+@category_router.get("/colors", response_model=list[ColorPaletteResponse])
+def read_category_colors(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return get_category_colors(db)
+
+@category_router.get("/{category_id}", response_model=CategoryResponse)
+def read_category(category_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    category = get_category(db, current_user.id, category_id)
+    if not category:
+        raise HTTPException(status_code=404, detail="Category not found")
+    return category
+
+@category_router.post("/", response_model=CategoryResponse, status_code=201)
+def add_category(data: CategoryCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    try:
+        return create_category(db, current_user.id, data)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+@category_router.put("/{category_id}", response_model=CategoryResponse)
+def edit_category(category_id: int, data: CategoryUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    category = db.query(Category).filter(Category.id == category_id, Category.user_id == current_user.id).first()
+    if not category:
+        raise HTTPException(status_code=404, detail="Category not found")
+    try:
+        result = update_category(db, category, data)
+        if result is None:
+            raise HTTPException(status_code=400, detail="No category details provided")
+        return result
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+@category_router.patch("/{category_id}/status", response_model=CategoryResponse)
+def change_category_status(category_id: int, data: CategoryStatusUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    category = db.query(Category).filter(Category.id == category_id, Category.user_id == current_user.id).first()
+    if not category:
+        raise HTTPException(status_code=404, detail="Category not found")
+    return update_category_status(db, category, data.is_active)
+
+# PAYMENT METHODS
+
+@payment_method_router.get("/", response_model=list[PaymentMethodResponse])
+def read_payment_methods(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return get_payment_methods(db, current_user.id)
+
+
+@payment_method_router.get("/{payment_method_id}", response_model=PaymentMethodResponse)
+def read_payment_method(payment_method_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    payment_method = get_payment_method(db, current_user.id, payment_method_id)
+    if not payment_method:
+        raise HTTPException(status_code=404, detail="Payment method not found")
+    return payment_method
+
+
+@payment_method_router.post("/", response_model=PaymentMethodResponse, status_code=201)
+def add_payment_method(data: PaymentMethodCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    try:
+        return create_payment_method(db, current_user.id, data)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
+@payment_method_router.put("/{payment_method_id}", response_model=PaymentMethodResponse)
+def edit_payment_method(payment_method_id: int, data: PaymentMethodUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    payment_method = get_payment_method(db, current_user.id, payment_method_id)
+    if not payment_method:
+        raise HTTPException(status_code=404, detail="Payment method not found")
+    try:
+        result = update_payment_method(db, payment_method, data)
+        if result is None:
+            raise HTTPException(status_code=400, detail="No payment method details provided")
+        return result
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
+@payment_method_router.patch("/{payment_method_id}/status", response_model=PaymentMethodResponse)
+def change_payment_method_status(payment_method_id: int, data: PaymentMethodStatusUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    payment_method = get_payment_method(db, current_user.id, payment_method_id)
+    if not payment_method:
+        raise HTTPException(status_code=404, detail="Payment method not found")
+    return update_payment_method_status(db, payment_method, data.is_active)
+
+
+
+# RECURRING TRANSACTIONS
+
+@recurring_transaction_router.get("/", response_model=list[RecurringTransactionResponse])
+def read_recurring_transactions(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return get_recurring_transactions(db, current_user.id)
+
+
+@recurring_transaction_router.get("/{recurring_transaction_id}", response_model=RecurringTransactionResponse)
+def read_recurring_transaction(recurring_transaction_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    recurring_transaction = get_recurring_transaction(db, current_user.id, recurring_transaction_id)
+    if not recurring_transaction:
+        raise HTTPException(status_code=404, detail="Recurring transaction not found")
+    return recurring_transaction
+
+
+@recurring_transaction_router.post("/", response_model=RecurringTransactionResponse, status_code=201)
+def add_recurring_transaction(data: RecurringTransactionCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    try:
+        return create_recurring_transaction(db, current_user.id, data)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
+@recurring_transaction_router.put("/{recurring_transaction_id}", response_model=RecurringTransactionResponse)
+def edit_recurring_transaction(recurring_transaction_id: int, data: RecurringTransactionUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    recurring_transaction = get_recurring_transaction(db, current_user.id, recurring_transaction_id)
+    if not recurring_transaction:
+        raise HTTPException(status_code=404, detail="Recurring transaction not found")
+    try:
+        result = update_recurring_transaction(db, recurring_transaction, data)
+        if result is None:
+            raise HTTPException(status_code=400, detail="No recurring transaction details provided")
+        return result
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
+@recurring_transaction_router.patch("/{recurring_transaction_id}/status", response_model=RecurringTransactionResponse)
+def change_recurring_transaction_status(recurring_transaction_id: int, data: RecurringTransactionStatusUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    recurring_transaction = get_recurring_transaction(db, current_user.id, recurring_transaction_id)
+    if not recurring_transaction:
+        raise HTTPException(status_code=404, detail="Recurring transaction not found")
+    return update_recurring_transaction_status(db, recurring_transaction, data.is_active)
+
+
+# EXPENSE TAGS
+
+@expense_tag_router.get("/", response_model=list[ExpenseTagResponse])
+def read_expense_tags(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return get_expense_tags(db, current_user.id)
+
+
+@expense_tag_router.get("/{tag_id}", response_model=ExpenseTagResponse)
+def read_expense_tag(tag_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    tag = get_expense_tag(db, current_user.id, tag_id)
+    if not tag:
+        raise HTTPException(status_code=404, detail="Tag not found")
+    return tag
+
+
+@expense_tag_router.post("/", response_model=ExpenseTagResponse, status_code=201)
+def add_expense_tag(data: ExpenseTagCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    try:
+        return create_expense_tag(db, current_user.id, data)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
+@expense_tag_router.put("/{tag_id}", response_model=ExpenseTagResponse)
+def edit_expense_tag(tag_id: int, data: ExpenseTagUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    tag = get_expense_tag(db, current_user.id, tag_id)
+    if not tag:
+        raise HTTPException(status_code=404, detail="Tag not found")
+    try:
+        result = update_expense_tag(db, tag, data)
+        if result is None:
+            raise HTTPException(status_code=400, detail="No tag details provided")
+        return result
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
+@expense_tag_router.delete("/{tag_id}", status_code=204)
+def remove_expense_tag(tag_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    tag = get_expense_tag(db, current_user.id, tag_id)
+    if not tag:
+        raise HTTPException(status_code=404, detail="Tag not found")
+    delete_expense_tag(db, tag)
+
+
+# EXPENSE OVERVIEW
+@expense_overview_router.get("/", response_model=ExpenseOverviewResponse)
+def read_expense_overview(month: int = Query(..., ge=1, le=12), year: int = Query(..., ge=2000, le=2100), db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    today = date.today()
+    if (year, month) > (today.year, today.month): raise HTTPException(status_code=400, detail="Future months are not allowed")
+    return get_expense_overview(db, current_user.id, month, year)
+
+#EXPENSE TRANSACTION
+
+@transaction_router.get("/summary/", response_model=TransactionSummaryResponse)
+def read_transaction_summary(month: int = Query(..., ge=1, le=12), year: int = Query(..., ge=2000, le=2100), db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    today = date.today()
+    if (year, month) > (today.year, today.month): raise HTTPException(status_code=400, detail="Future months are not allowed")
+    return get_transaction_summary(db, current_user.id, month, year)
+
+
+@transaction_router.get("/", response_model=TransactionListResponse)
+def read_transactions(month: int = Query(..., ge=1, le=12), year: int = Query(..., ge=2000, le=2100), skip: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=50), db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    today = date.today()
+    if (year, month) > (today.year, today.month): raise HTTPException(status_code=400, detail="Future months are not allowed")
+    return get_transactions(db, current_user.id, month, year, skip, limit)
+
+@transaction_router.post("/", response_model=TransactionItemResponse, status_code=201)
+def add_transaction(data: TransactionCreateRequest, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    try:
+        return create_transaction(db, current_user.id, data)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+@transaction_router.put("/{transaction_id}/", response_model=TransactionItemResponse)
+def edit_transaction(transaction_id: int, data: TransactionUpdateRequest, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return update_transaction(db, current_user.id, transaction_id, data)
+
+@transaction_router.delete("/{transaction_id}/")
+def remove_transaction(transaction_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    delete_transaction(db, current_user.id, transaction_id)
+    return {"message": "Transaction deleted successfully"}
+
+
 # REGISTER ALL ROUTERS
 
 router.include_router(auth_router)
 router.include_router(dashboard_router)
 router.include_router(account_router)
 router.include_router(budget_router)
+router.include_router(category_router)
+router.include_router(payment_method_router)
+router.include_router(recurring_transaction_router)
+router.include_router(expense_tag_router)
+router.include_router(expense_overview_router)
+router.include_router(transaction_router)

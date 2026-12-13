@@ -2,6 +2,9 @@
 export interface BudgetCategory {
   id: number;
   category_id: number;
+  category_name: string;
+  icon: string | null;
+  color: string | null;
   allocated_amount: number;
 }
 

@@ -1,0 +1,246 @@
+
+@use '../../../variable' as *;
+
+.overview-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: $text-primary;
+}
+
+.overview-header, .section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.overview-header h2, .section-header h3 {
+  margin: 0;
+  font-weight: 600;
+}
+
+.overview-header p, .section-header p {
+  margin: 5px 0 0;
+  color: $text-secondary;
+  font-size: 13px;
+}
+
+.date-filter {
+  display: flex;
+  gap: 8px;
+}
+
+.date-filter select {
+  background: $bg-card;
+  color: $text-primary;
+  border: 1px solid $bg-surface;
+  border-radius: $radius-md;
+  padding: 9px 10px;
+  outline: none;
+  font-size: 13px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  background: $bg-card;
+  border: 1px solid $bg-surface;
+  border-radius: $radius-lg;
+  min-width: 0;
+}
+
+.summary-label {
+  color: $text-secondary;
+  font-size: 13px;
+}
+
+.summary-item strong {
+  font-size: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.summary-item small {
+  color: $text-secondary;
+  font-size: 12px;
+}
+
+.income-amount, .income strong {
+  color: #83D6A2;
+}
+
+.expense-amount, .spent strong {
+  color: #F08D8D;
+}
+
+.savings strong {
+  color: $primary;
+}
+
+.overview-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section-header h3 {
+  font-size: 17px;
+}
+
+.view-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 1px solid $bg-surface;
+  border-radius: 50%;
+  background: $bg-card;
+  color: $text-primary;
+  font-size: 20px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.view-all:hover {
+  background: $bg-surface;
+}
+
+.item-list {
+  display: flex;
+  flex-direction: column;
+  background: $bg-card;
+  border: 1px solid $bg-surface;
+  border-radius: $radius-lg;
+  overflow: hidden;
+}
+
+.overview-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  border-bottom: 1px solid $bg-surface;
+}
+
+.overview-row:last-child {
+  border-bottom: none;
+}
+
+.item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: $radius-md;
+  color: #FFFFFF;
+  font-size: 18px;
+}
+
+.item-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.item-details strong {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-details span, .item-details small {
+  color: $text-secondary;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-amount {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.empty-message, .state-message {
+  padding: 22px;
+  color: $text-secondary;
+  text-align: center;
+  background: $bg-card;
+  border: 1px solid $bg-surface;
+  border-radius: $radius-lg;
+  font-size: 13px;
+}
+
+.state-message.error {
+  color: #F08D8D;
+}
+
+@media (max-width: 600px) {
+  .overview-container {
+    gap: 20px;
+  }
+
+  .overview-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .date-filter {
+    width: 100%;
+  }
+
+  .date-filter select {
+    flex: 1;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .summary-item:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .summary-item {
+    padding: 14px;
+  }
+
+  .summary-item strong {
+    font-size: 17px;
+  }
+
+  .overview-row {
+    gap: 9px;
+    padding: 13px 10px;
+  }
+
+  .item-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .item-amount {
+    font-size: 12px;
+  }
+}
+
+.item-icon { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; flex-shrink: 0; border-radius: $radius-md; color: #FFFFFF; }
