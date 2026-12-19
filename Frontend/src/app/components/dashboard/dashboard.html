@@ -80,6 +80,7 @@
       </button>
 
     </div>
+	<app-create-fab (clicked)="openExpense()" />
   </main>
 
   <footer class="dashboard-footer">
@@ -89,3 +90,11 @@
 
 </div>
 
+<app-action-button variant="edit"  />
+<app-action-button variant="edit" [iconOnly]="true" />
+
+  <app-action-button variant="restore" [iconOnly]="true" />
+  <app-action-button variant="disable" [iconOnly]="true" />
+
+  <app-action-button variant="disable"  />
+  <app-action-button variant="restore" />

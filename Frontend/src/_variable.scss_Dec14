@@ -1,0 +1,220 @@
+
+/* ============================================================
+   ExTaNo - Common SCSS Variables
+   Purpose: Centralized styling configuration for the application.
+   Usage: Import using @use in component SCSS files.
+   ============================================================ */
+
+
+/* ============================================================
+   1. COLORS - BACKGROUND
+   ============================================================ */
+
+$bg-primary: #121212;          // Almost Black - Main Application Background
+$bg-secondary: #1C1C1C;        // Dark Charcoal - Secondary Background
+$bg-card: #2B2B2B;             // Jet Black - Cards and Containers
+$bg-surface: #383838;          // Dark Gray - Elevated Surfaces
+$bg-input: #2B2B2B;            // Jet Black - Input Fields
+$bg-canvas: #000000;           // Black - Main Canvas
+
+
+/* ============================================================
+   2. COLORS - TEXT
+   ============================================================ */
+
+$text-primary: #FFFFFF;       // White - Headings and Primary Text
+$text-secondary: #A3A3A3;     // Gray - Descriptions and Labels
+$text-tertiary: #E0E0E0;      // Platinum - Supporting Text
+$text-muted: #8E8E93;         // Cool Gray - Placeholder and Disabled Text
+$text-inverse: #121212;       // Almost Black - Text on Light Backgrounds
+
+
+/* ============================================================
+   3. COLORS - PRIMARY AND ACCENT
+   ============================================================ */
+
+$primary: #E6F463;             // Lime Yellow - Main Application Accent
+$primary-hover: #D5E653;       // Light Olive - Primary Hover
+$primary-active: #C4D442;      // Yellow Green - Primary Active State
+
+$secondary: #E3C2EB;           // Lavender - Secondary Accent
+$secondary-hover: #D5ADE0;     // Light Purple - Secondary Hover
+
+
+/* ============================================================
+   4. COLORS - STATUS
+   ============================================================ */
+
+$success: #22C55E;             // Green - Success Messages
+$danger: #EF4444;              // Red - Errors and Delete Actions
+$warning: #F59E0B;             // Amber - Warnings and Pending States
+$info: #60A5FA;                // Light Blue - Information Messages
+
+
+/* ============================================================
+   5. COLORS - BORDERS
+   ============================================================ */
+
+$border: #3A3A3C;              // Dark Silver - Default Borders
+$border-light: #48484A;        // Medium Gray - Light Borders
+$border-focus: #E6F463;        // Lime Yellow - Focused Input Borders
+$border-error: #EF4444;        // Red - Invalid Input Borders
+
+
+/* ============================================================
+   6. COLORS - PILLS AND BADGES
+   ============================================================ */
+
+$pill-primary: #646B38;        // Olive - Primary Category Pills
+$pill-secondary: #615366;      // Dusty Purple - Secondary Category Pills
+$pill-neutral: #666666;        // Gray - Neutral Category Pills
+
+
+/* ============================================================
+   7. TYPOGRAPHY - FONT FAMILY
+   ============================================================ */
+
+$font-primary: 'Inter', sans-serif;    // Inter - Main Application Font
+$font-monospace: monospace;            // Monospace - Codes and Technical Values
+
+
+/* ============================================================
+   8. TYPOGRAPHY - FONT SIZE
+   ============================================================ */
+
+$font-size-xs: 0.75rem;        // 12px - Small Labels and Captions
+$font-size-sm: 0.875rem;       // 14px - Secondary Text
+$font-size-base: 1rem;          // 16px - Normal Body Text
+$font-size-md: 1.125rem;       // 18px - Emphasized Body Text
+$font-size-lg: 1.25rem;        // 20px - Small Headings
+$font-size-xl: 1.5rem;         // 24px - Section Headings
+$font-size-2xl: 1.875rem;      // 30px - Page Headings
+$font-size-3xl: 2.25rem;       // 36px - Large Headings
+
+
+/* ============================================================
+   9. TYPOGRAPHY - FONT WEIGHT
+   ============================================================ */
+
+$font-weight-light: 300;       // Light - Subtle Text
+$font-weight-normal: 400;      // Regular - Normal Text
+$font-weight-medium: 500;      // Medium - Labels and Buttons
+$font-weight-semibold: 600;    // Semi Bold - Headings
+$font-weight-bold: 700;        // Bold - Important Headings
+
+
+/* ============================================================
+   10. TYPOGRAPHY - LINE HEIGHT
+   ============================================================ */
+
+$line-height-tight: 1.2;       // Tight - Headings
+$line-height-normal: 1.5;      // Normal - Body Text
+$line-height-relaxed: 1.75;    // Relaxed - Long Descriptions
+
+
+/* ============================================================
+   11. SPACING
+   ============================================================ */
+
+$spacing-0: 0;                 // None - No Spacing
+$spacing-1: 0.25rem;           // 4px - Extra Small Spacing
+$spacing-2: 0.5rem;            // 8px - Small Spacing
+$spacing-3: 0.75rem;           // 12px - Compact Spacing
+$spacing-4: 1rem;              // 16px - Normal Spacing
+$spacing-5: 1.25rem;           // 20px - Medium Spacing
+$spacing-6: 1.5rem;            // 24px - Large Spacing
+$spacing-8: 2rem;              // 32px - Section Spacing
+$spacing-10: 2.5rem;           // 40px - Large Section Spacing
+$spacing-12: 3rem;             // 48px - Extra Large Spacing
+
+
+/* ============================================================
+   12. BORDER RADIUS
+   ============================================================ */
+
+$radius-none: 0;               // None - Square Corners
+$radius-sm: 0.25rem;           // 4px - Small Elements
+$radius-md: 0.5rem;            // 8px - Inputs and Buttons
+$radius-lg: 0.75rem;           // 12px - Cards
+$radius-xl: 1rem;              // 16px - Large Containers
+$radius-2xl: 1.5rem;           // 24px - Special Containers
+$radius-full: 9999px;          // Full - Pills and Circular Elements
+
+
+/* ============================================================
+   13. BORDER WIDTH
+   ============================================================ */
+
+$border-width-thin: 1px;       // Thin - Default Borders
+$border-width-medium: 2px;     // Medium - Highlighted Borders
+$border-width-thick: 3px;      // Thick - Strong Borders
+
+
+/* ============================================================
+   14. BOX SHADOW
+   ============================================================ */
+
+$shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);       // Small - Inputs and Buttons
+$shadow-md: 0 4px 8px rgba(0, 0, 0, 0.25);      // Medium - Cards
+$shadow-lg: 0 8px 20px rgba(0, 0, 0, 0.3);     // Large - Dropdowns and Modals
+$shadow-none: none;                             // None - Flat Elements
+
+
+/* ============================================================
+   15. TRANSITIONS AND ANIMATIONS
+   ============================================================ */
+
+$transition-fast: 150ms ease;       // Fast - Hover and Focus
+$transition-normal: 250ms ease;     // Normal - Buttons and Cards
+$transition-slow: 400ms ease;        // Slow - Panels and Sections
+
+
+/* ============================================================
+   16. Z-INDEX
+   ============================================================ */
+
+$z-index-base: 1;              // Base - Normal Elements
+$z-index-dropdown: 10;         // Dropdown - Menus
+$z-index-sticky: 20;            // Sticky - Fixed Headers
+$z-index-overlay: 30;           // Overlay - Background Overlays
+$z-index-modal: 40;             // Modal - Dialog Boxes
+$z-index-toast: 50;             // Toast - Notifications
+
+
+/* ============================================================
+   17. LAYOUT
+   ============================================================ */
+
+$container-sm: 540px;          // Small - Compact Container
+$container-md: 720px;          // Medium - Tablet Container
+$container-lg: 960px;          // Large - Desktop Container
+$container-xl: 1140px;         // Extra Large - Wide Container
+
+$sidebar-width: 250px;         // Sidebar - Default Sidebar Width
+$header-height: 64px;           // Header - Application Header Height
+
+
+/* ============================================================
+   18. RESPONSIVE BREAKPOINTS
+   ============================================================ */
+
+$breakpoint-sm: 576px;         // Small - Mobile Landscape
+$breakpoint-md: 768px;         // Medium - Tablets
+$breakpoint-lg: 992px;         // Large - Small Desktops
+$breakpoint-xl: 1200px;        // Extra Large - Desktops
+$breakpoint-2xl: 1400px;      // XXL - Large Screens
+
+
+/* ============================================================
+   19. OPACITY
+   ============================================================ */
+
+$opacity-disabled: 0.5;        // Disabled - Inactive Elements
+$opacity-muted: 0.7;           // Muted - Secondary Elements
+$opacity-overlay: 0.6;         // Overlay - Modal Backgrounds
+$opacity-full: 1;              // Full - Normal Visibility
+
+
+$icon-size-sm: 1rem;
+$icon-size-md: 1.25rem;
+$icon-size-lg: 1.5rem;

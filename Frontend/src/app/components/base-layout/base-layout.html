@@ -1,0 +1,31 @@
+<header class="base-header">
+    <div class="brand">
+        <div class="brand-logo">
+            <app-icon name="logo" [width]="24" [height]="24" fill="currentColor" stroke="none"></app-icon>
+        </div>
+        <div class="brand-title">
+            @if (headerType === 'dashboard') {
+                <h1>{{ greeting }}, {{ username }}</h1>
+                <p>{{ currentDate }}</p>
+            } @else {
+                <h1>{{ title }}</h1>
+            }
+        </div>
+    </div>
+    <div class="header-actions">
+        <button class="header-button" type="button" aria-label="Settings">
+            <app-icon name="settings" [width]="22" [height]="22"></app-icon>
+        </button>
+        <button class="header-button" type="button" aria-label="Notifications">
+            <app-icon name="notification" [width]="22" [height]="22"></app-icon>
+        </button>
+    </div>
+</header>
+
+@if (showSearch) {
+    <div class="base-search">
+        <app-icon name="search" [width]="20" [height]="20"></app-icon>
+        <input type="search" [placeholder]="searchPlaceholder" [value]="searchQuery" (input)="onSearch($event)">
+    </div>
+}
+

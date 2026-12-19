@@ -1,0 +1,114 @@
+@use '../../../_variable' as *;
+
+.base-header {
+    min-height: 66px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: $spacing-3 $spacing-6;
+    background: $bg-primary;
+    border-bottom: 1px solid $border;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: $spacing-4;
+}
+
+.brand-title h1 {
+    margin: 0;
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-medium;
+}
+
+.brand-title p {
+    margin: $spacing-1 0 0;
+    color: $text-secondary;
+    font-size: $font-size-sm;
+}
+
+.brand-logo {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: $spacing-4;
+}
+
+.header-button {
+    width: 50px;
+    height: 50px;
+    display: grid;
+    place-items: center;
+    background: $bg-card;
+    border: none;
+    border-radius: $radius-full;
+    color: $secondary;
+    cursor: pointer;
+    transition: $transition-fast;
+
+    &:hover {
+        background: $bg-surface;
+        color: $primary;
+    }
+}
+
+.base-search {
+    display: flex;
+    align-items: center;
+    gap: $spacing-3;
+    margin: $spacing-5 $spacing-6 $spacing-3;
+    padding: $spacing-3 $spacing-6;
+    background: $bg-surface;
+    border: 1px solid transparent;
+    border-radius: $radius-full;
+    transition: $transition-fast;
+
+    &:focus-within {
+        border-color: $border-focus;
+    }
+
+    app-icon {
+        flex-shrink: 0;
+        color: $primary;
+    }
+
+    input {
+        width: 100%;
+        min-width: 0;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: $text-primary;
+        font-family: inherit;
+        font-size: $font-size-base;
+
+        &::placeholder {
+            color: $text-muted;
+        }
+    }
+}
+
+@media (max-width: $breakpoint-md) {
+    .base-header { padding-inline: $spacing-5; }
+    .base-search { margin-inline: $spacing-5; }
+}
+
+@media (max-width: $breakpoint-sm) {
+    .base-header { min-height: 62px; padding: $spacing-2 $spacing-4; }
+    .brand { gap: $spacing-3; }
+    .brand-title h1 { font-size: $font-size-xl; }
+    .brand-logo { width: 32px; height: 32px; }
+    .header-actions { gap: $spacing-3; }
+    .header-button { width: 44px; height: 44px; }
+    .base-search { margin: $spacing-5 $spacing-4 $spacing-3; padding: $spacing-3 $spacing-5; }
+    .base-search input { font-size: $font-size-sm; }
+}
+
