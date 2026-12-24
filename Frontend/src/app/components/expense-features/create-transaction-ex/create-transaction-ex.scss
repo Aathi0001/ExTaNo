@@ -1,0 +1,142 @@
+@use '../../../../variable' as *;
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  margin-bottom: $spacing-5;
+
+  > label {
+    color: $text-secondary;
+    font-weight: $font-weight-medium;
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: $spacing-3 $spacing-4;
+    background: $bg-card;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    outline: none;
+    color: $text-primary;
+
+    &:focus {
+      border-color: $border-focus;
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+}
+
+.transaction-type-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-2;
+
+  button {
+    padding: $spacing-3;
+    background: $bg-card;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    color: $text-secondary;
+    cursor: pointer;
+
+    &.active {
+      background: $primary;
+      color: $text-inverse;
+      border-color: $primary;
+    }
+  }
+}
+
+.category-selection {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: $spacing-2;
+}
+
+.category-option {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-2;
+  padding: $spacing-3 $spacing-1;
+  background: $bg-card;
+  border: 1px solid transparent;
+  border-radius: $radius-md;
+  color: $text-secondary;
+  cursor: pointer;
+
+  &.selected {
+    border-color: $primary;
+    background: $bg-surface;
+    color: $text-primary;
+  }
+}
+
+.category-option-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-md;
+}
+
+.category-option-name {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: $font-size-xs;
+}
+
+.transaction-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+}
+
+.transaction-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  min-height: unset;
+  padding: $spacing-2 $spacing-3;
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: $radius-full;
+  color: $text-secondary;
+  font-size: $font-size-sm;
+  cursor: pointer;
+
+  &.selected {
+    border-color: var(--tag-color);
+    background: color-mix(in srgb, var(--tag-color) 15%, $bg-card);
+    color: $text-primary;
+  }
+}
+
+.tag-color-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: $radius-full;
+  background: var(--tag-color);
+}
+
+.form-empty-message {
+  color: $text-muted;
+  font-size: $font-size-sm;
+}
+
+@media (max-width: $breakpoint-sm) {
+  .category-selection {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

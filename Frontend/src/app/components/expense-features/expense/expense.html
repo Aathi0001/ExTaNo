@@ -1,0 +1,72 @@
+<div class="expense-container">
+  <app-base-layout headerType="module" title="Expenses" searchPlaceholder="Search by Expense, Transaction and Budget" [searchQuery]="searchQuery" (searchChange)="onSearchValue($event)"></app-base-layout>
+
+  <nav class="expense-tabs">
+    <button type="button" [class.active]="activeSection === 'overview'" (click)="selectSection('overview')">Overview</button>
+    <button type="button" [class.active]="activeSection === 'transactions'" (click)="selectSection('transactions')">Transactions</button>
+    <button type="button" [class.active]="activeSection === 'manage'" (click)="selectSection('manage')">Manage</button>
+  </nav>
+
+  <main class="expense-content">
+    @if (activeSection === 'overview') {
+      <app-expense-overview (navigate)="onOverviewNavigate($event)"></app-expense-overview>
+    }
+
+    @if (activeSection === 'transactions') {
+      <app-transaction-ex></app-transaction-ex>
+    }
+
+    @if (activeSection === 'manage') {
+      @if (activeManageItem === null) {
+        <div class="manage-list">
+          <button type="button" class="manage-card" (click)="selectManageItem('budget-limit')">
+            <div class="manage-icon budget-icon"><app-icon name="piggy-bank" [width]="22" [height]="22"></app-icon></div>
+            <div class="manage-info"><h3>Budget Limits</h3><p>Set spending limits and track them</p></div>
+            <span class="manage-arrow">›</span>
+          </button>
+
+          <button type="button" class="manage-card" (click)="selectManageItem('category')">
+            <div class="manage-icon category-icon"><app-icon name="layout-grid" [width]="22" [height]="22"></app-icon></div>
+            <div class="manage-info"><h3>Categories</h3><p>Organise income and expenses</p></div>
+            <span class="manage-arrow">›</span>
+          </button>
+
+          <button type="button" class="manage-card" (click)="selectManageItem('accounts')">
+            <div class="manage-icon account-icon"><app-icon name="wallet" [width]="22" [height]="22"></app-icon></div>
+            <div class="manage-info"><h3>Accounts</h3><p>Manage your wallets and bank accounts</p></div>
+            <span class="manage-arrow">›</span>
+          </button>
+
+          <button type="button" class="manage-card" (click)="selectManageItem('payment-method')">
+            <div class="manage-icon payment-icon"><app-icon name="credit-card" [width]="22" [height]="22"></app-icon></div>
+            <div class="manage-info"><h3>Payment Methods</h3><p>Manage cash, UPI and card methods</p></div>
+            <span class="manage-arrow">›</span>
+          </button>
+
+          <button type="button" class="manage-card" (click)="selectManageItem('recurring-transaction')">
+            <div class="manage-icon recurring-icon"><app-icon name="repeat" [width]="22" [height]="22"></app-icon></div>
+            <div class="manage-info"><h3>Recurring Transactions</h3><p>Manage scheduled transactions</p></div>
+            <span class="manage-arrow">›</span>
+          </button>
+
+          <button type="button" class="manage-card" (click)="selectManageItem('ex-tag')">
+            <div class="manage-icon tag-icon"><app-icon name="tag" [width]="22" [height]="22"></app-icon></div>
+            <div class="manage-info"><h3>Tags</h3><p>Organise and label your transactions</p></div>
+            <span class="manage-arrow">›</span>
+          </button>
+        </div>
+      }
+
+      @if (activeManageItem === 'accounts') { <app-account-ex (back)="backToManage()"></app-account-ex> }
+      @if (activeManageItem === 'budget-limit') { <app-budget-limit-ex (back)="backToManage()"></app-budget-limit-ex> }
+      @if (activeManageItem === 'category') { <app-category-ex (back)="backToManage()"></app-category-ex> }
+      @if (activeManageItem === 'payment-method') { <app-payment-method-ex (back)="backToManage()"></app-payment-method-ex> }
+      @if (activeManageItem === 'recurring-transaction') { <app-recurring-transaction-ex (back)="backToManage()"></app-recurring-transaction-ex> }
+      @if (activeManageItem === 'ex-tag') { <app-tag-ex (back)="backToManage()"></app-tag-ex> }
+    }
+  </main>
+
+  <app-create-fab label="Create transaction" (clicked)="openCreateTransaction()"></app-create-fab>
+
+  <app-create-transaction-ex [open]="showCreateTransaction" (closed)="closeCreateTransaction()" (saved)="onTransactionSaved()"></app-create-transaction-ex>
+</div>

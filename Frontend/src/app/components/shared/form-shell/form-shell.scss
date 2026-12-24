@@ -1,0 +1,88 @@
+@use '../../../../variable' as *;
+
+.form-wrapper.is-modal {
+  position: fixed;
+  inset: 0;
+  z-index: $z-index-modal;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, $opacity-overlay);
+
+  .form-sheet {
+    max-width: 520px;
+    max-height: 90dvh;
+    border: $border-width-thin solid $border;
+    border-radius: $radius-xl $radius-xl 0 0;
+  }
+}
+
+.form-wrapper.is-page {
+  min-height: 100dvh;
+  background: $bg-primary;
+
+  .form-sheet {
+    min-height: 100dvh;
+    border: none;
+    border-radius: 0;
+  }
+}
+
+.form-sheet {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: $bg-secondary;
+  overflow: hidden;
+}
+
+.form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-4 $spacing-5;
+  border-bottom: $border-width-thin solid $border;
+
+  h2 { margin: 0; }
+}
+
+.form-subtitle { margin: $spacing-1 0 0; color: $text-secondary; font-size: $font-size-sm; }
+
+.close-btn {
+  width: 40px;
+  height: 40px;
+  min-height: unset;
+  padding: 0;
+  border: none;
+  border-radius: $radius-full;
+  background: $bg-card;
+  color: $text-primary;
+  font-size: 1.5rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+
+.form-body { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+.form-fields { padding: $spacing-4 $spacing-5; overflow-y: auto; flex: 1; }
+.form-error { margin: 0; padding: 0 $spacing-5 $spacing-2; color: $danger; font-size: $font-size-sm; }
+
+.form-actions {
+  display: flex;
+  gap: $spacing-3;
+  padding: $spacing-4 $spacing-5;
+  border-top: $border-width-thin solid $border;
+  background: $bg-secondary;
+
+  button { flex: 1; }
+}
+
+.cancel-btn { background: $bg-card; color: $text-primary; }
+
+@media (min-width: $breakpoint-md) {
+  .form-wrapper.is-modal {
+    align-items: center;
+    padding: $spacing-4;
+    .form-sheet { border-radius: $radius-xl; }
+  }
+}

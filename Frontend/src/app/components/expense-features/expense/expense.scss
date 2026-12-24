@@ -1,0 +1,163 @@
+@use '../../../../_variable' as *;
+
+.expense-container {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: $bg-canvas;
+  color: $text-primary;
+}
+
+.expense-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $spacing-2;
+  margin: $spacing-3 $spacing-6 0;
+  padding: $spacing-2;
+  background: $bg-canvas;
+  border-radius: $radius-xl;
+
+  button {
+    min-height: 48px;
+    padding: $spacing-3;
+    background: $bg-secondary;
+    border: 1px solid transparent;
+    border-radius: $radius-lg;
+    color: $text-secondary;
+    font-weight: $font-weight-medium;
+    cursor: pointer;
+    transition: $transition-fast;
+
+    &:hover:not(.active) {
+      background: $bg-card;
+      color: $text-primary;
+    }
+
+    &.active {
+      background: $primary;
+      color: $text-inverse;
+      border-color: $primary;
+    }
+  }
+}
+
+.expense-content {
+  flex: 1;
+  margin: $spacing-3 $spacing-6 $spacing-6;
+  padding: $spacing-3;
+  background: $bg-canvas;
+  border-radius: $radius-xl;
+}
+
+.manage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+  background: $bg-secondary;
+  border-radius: $radius-lg;
+}
+
+.manage-card {
+  width: 100%;
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  gap: $spacing-4;
+  padding: $spacing-3 $spacing-5;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  color: $text-primary;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  &:hover {
+    background: $bg-card;
+  }
+}
+
+.manage-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-lg;
+}
+
+.budget-icon { background: #F8B7A9; color: #775044; }
+.category-icon { background: #5CE0D2; color: #236B68; }
+.account-icon { background: #C5B7F8; color: #51417C; }
+.payment-icon { background: #F5D27B; color: #785A20; }
+.recurring-icon { background: #B8DDAA; color: #42683C; }
+.tag-icon { background: #E3C2EB; color: #684A72; }
+
+.manage-info {
+  flex: 1;
+  min-width: 0;
+
+  h3 {
+    margin: 0 0 $spacing-1;
+    font-weight: $font-weight-medium;
+  }
+
+  p {
+    margin: 0;
+    color: $text-muted;
+    font-size: $font-size-sm;
+    line-height: $line-height-normal;
+  }
+}
+
+.manage-arrow {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: $text-primary;
+  font-size: $font-size-2xl;
+  line-height: 1;
+  border-radius: $radius-sm;
+}
+
+@media (max-width: $breakpoint-md) {
+  .expense-tabs,
+  .expense-content {
+    margin-inline: $spacing-5;
+  }
+}
+
+@media (max-width: $breakpoint-sm) {
+  .expense-tabs {
+    margin-inline: $spacing-4;
+    gap: $spacing-1;
+    padding: $spacing-1;
+
+    button {
+      min-height: 46px;
+      padding: $spacing-2;
+    }
+  }
+
+  .expense-content {
+    margin: $spacing-3 $spacing-4 $spacing-4;
+    padding: $spacing-2;
+  }
+
+  .manage-card {
+    min-height: 76px;
+    gap: $spacing-3;
+    padding: $spacing-3;
+  }
+
+  .manage-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .manage-info p {
+    font-size: $font-size-xs;
+  }
+}

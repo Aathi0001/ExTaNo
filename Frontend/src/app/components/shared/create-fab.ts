@@ -45,7 +45,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
     .ex-fab-create {
       position: fixed;
       right: 38px;          
-      bottom: calc(#{$bottom-nav-height} + 48px); 
+      bottom: calc(#{$bottom-nav-height} - 30px); 
       z-index: $z-index-sticky;
 
       display: inline-flex;
@@ -68,7 +68,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
       transition: background-color $transition-fast, transform $transition-fast, box-shadow $transition-fast;
 
       &.is-no-nav {
-        bottom: 48;                      
+        bottom: 30px;                      
       }
 
       .ex-fab-icon {
@@ -103,8 +103,8 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
     /* Desktop / Larger screens without bottom nav: keep same 56px size & offset */
     @media (min-width: $breakpoint-md) {
       .ex-fab-create {
-        right: 38;                     
-        bottom: 48;                   
+        right: 38px;                     
+        bottom: 30px;                   
       }
     }
   `]

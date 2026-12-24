@@ -7,37 +7,20 @@ from app.schemas.account_ex import AccountCreate, AccountUpdate
 
 
 def get_accounts(db: Session, user_id: int):
-    accounts = db.query(Account).filter(
-        Account.user_id == user_id
-    ).order_by(Account.created_at.desc()).all()
+    accounts = db.query(Account).filter(Account.user_id == user_id).order_by(Account.created_at.desc()).all()
 
     active_count = sum(1 for account in accounts if account.is_active)
     inactive_count = len(accounts) - active_count
 
-    return {
-        "active_count": active_count,
-        "inactive_count": inactive_count,
-        "accounts": accounts
-    }
+    return {"active_count": active_count, "inactive_count": inactive_count, "accounts": accounts}
 
 
 def get_account(db: Session, user_id: int, account_id: int):
-    return db.query(Account).filter(
-        Account.id == account_id,
-        Account.user_id == user_id
-    ).first()
+    return db.query(Account).filter(Account.id == account_id, Account.user_id == user_id).first()
 
 
 def create_account(db: Session, user_id: int, data: AccountCreate):
-    account = Account(
-        user_id=user_id,
-        name=data.name,
-        account_type=data.account_type,
-        initial_amount=data.initial_amount,
-        currency=data.currency,
-        description=data.description,
-        is_active=True
-    )
+    account = Account(user_id=user_id, name=data.name, account_type=data.account_type, initial_amount=data.initial_amount, currency=data.currency, description=data.description, is_active=True)
 
     try:
         db.add(account)

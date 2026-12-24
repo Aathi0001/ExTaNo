@@ -1,0 +1,26 @@
+@if (open || mode === 'page') {
+  <div class="form-wrapper" [class.is-modal]="mode === 'modal'" [class.is-page]="mode === 'page'" (click)="mode === 'modal' && closed.emit()">
+    <div class="form-sheet" (click)="$event.stopPropagation()">
+      <div class="form-header">
+        <div>
+          <h2>{{ title }}</h2>
+          @if (subtitle) { <p class="form-subtitle">{{ subtitle }}</p> }
+        </div>
+        <button type="button" class="close-btn" aria-label="Close" (click)="closed.emit()">&times;</button>
+      </div>
+
+      <form class="form-body" (ngSubmit)="saved.emit()">
+        <div class="form-fields">
+          <ng-content></ng-content>
+        </div>
+
+        @if (error) { <p class="form-error">{{ error }}</p> }
+
+        <div class="form-actions">
+          <button type="button" class="cancel-btn" [disabled]="saving" (click)="closed.emit()">Cancel</button>
+          <button type="submit" class="save-btn" [disabled]="saving || saveDisabled">{{ saving ? 'Saving...' : saveLabel }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, Injectable } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, Injectable, ChangeDetectorRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Observable, forkJoin, of } from 'rxjs';
@@ -101,8 +101,7 @@ export class AppIconsComponent implements OnInit, OnChanges {
     @Input() strokeLinejoin = 'round';
 
     icon: SafeHtml = '';
-
-    constructor(private iconService: AppIconsService) {}
+    constructor(private iconService: AppIconsService, private cdr: ChangeDetectorRef) {}
 
     ngOnInit(): void {
         this.iconService.loadIcons().subscribe(() => this.updateIcon());
@@ -114,6 +113,7 @@ export class AppIconsComponent implements OnInit, OnChanges {
 
     private updateIcon(): void {
         this.icon = this.iconService.getIconSvg(this.name);
+	this.cdr.detectChanges();
     }
 }
 
