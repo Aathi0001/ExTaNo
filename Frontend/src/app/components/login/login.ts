@@ -1,5 +1,5 @@
 
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -18,6 +18,7 @@ export class Login {
   private authService = inject(AuthService);
   private sessionService = inject(SessionService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   loginForm = this.fb.nonNullable.group({ username: ['', Validators.required], password: ['', Validators.required], rememberMe: [true] });
   showPassword = false;
@@ -40,6 +41,7 @@ export class Login {
       next: (response) => {
         this.sessionService.saveSession(response, rememberMe);
         this.router.navigate(['/dashboard']);
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.loginMessage = error.status === 0

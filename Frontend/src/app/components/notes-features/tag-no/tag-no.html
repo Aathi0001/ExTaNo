@@ -1,0 +1,79 @@
+<div class="tag-no-container">
+  <!-- Create / Edit Tag Bar -->
+  <form class="tag-form" (ngSubmit)="saveTag()">
+    <div class="tag-input-row">
+      <input
+        type="text"
+        name="tagName"
+        [(ngModel)]="tagName"
+        placeholder="Tag name..."
+        maxlength="50"
+        required
+      />
+      @if (editingTagId !== null) {
+        <button type="button" class="cancel-btn" (click)="cancelEdit()">Cancel</button>
+      }
+      <button type="submit" class="save-btn" [disabled]="saving || !tagName.trim()">
+        {{ editingTagId !== null ? 'Update' : 'Add' }}
+      </button>
+    </div>
+
+    <div class="color-picker-row">
+      @for (color of colorOptions; track color) {
+        <button
+          type="button"
+          class="color-dot"
+          [style.background]="color"
+          [class.selected]="selectedColor === color"
+          (click)="selectedColor = color"
+          [attr.aria-label]="'Select color ' + color"
+        ></button>
+      }
+    </div>
+
+    @if (errorMessage) {
+      <p class="error-text">{{ errorMessage }}</p>
+    }
+  </form>
+
+  <!-- Tags List -->
+  @if (loading) {
+    <div class="state-box"><p>Loading tags...</p></div>
+  } @else if (filteredTags.length === 0) {
+    <div class="state-box">
+      <app-icon name="tag" [width]="24" [height]="24"></app-icon>
+      <p>No tags yet</p>
+      <span>Add a tag above to organize your notes</span>
+    </div>
+  } @else {
+    <div class="tag-list">
+      @for (tag of filteredTags; track tag.id) {
+        <div class="tag-row">
+          <div class="tag-info">
+            <span class="tag-swatch" [style.background]="tag.color || '#E6F463'"></span>
+            <span class="tag-name">{{ tag.name }}</span>
+          </div>
+
+          <div class="tag-actions">
+            <button
+              type="button"
+              class="icon-btn"
+              (click)="startEdit(tag)"
+              aria-label="Edit tag"
+            >
+              <app-icon name="edit-2" [width]="15" [height]="15"></app-icon>
+            </button>
+            <button
+              type="button"
+              class="icon-btn danger"
+              (click)="deleteTag(tag)"
+              aria-label="Delete tag"
+            >
+              <app-icon name="trash-2" [width]="15" [height]="15"></app-icon>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

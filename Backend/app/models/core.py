@@ -60,15 +60,15 @@ class AppSetting(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
 
-
 class ColorPalette(Base):
     __tablename__ = "color_palettes"
     __table_args__ = (UniqueConstraint("name", "color_type", name="uq_color_palette_name_type"),)
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(50), nullable=False)
     hex_code: Mapped[str] = mapped_column(String(7), nullable=False)
     color_type: Mapped[str] = mapped_column(String(30), nullable=False, default="general")
     position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc))
+    

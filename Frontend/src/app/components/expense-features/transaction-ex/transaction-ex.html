@@ -1,0 +1,249 @@
+<div class="tx-container">
+  <!-- Monthly Overview Card -->
+  <section class="overview-card">
+    <div class="overview-top">
+      <h2>{{ months[selectedMonth - 1] }} Overview</h2>
+
+      <div class="overview-controls">
+        <button type="button" class="date-pill" (click)="showDatePicker = !showDatePicker; showFilters = false">
+          <span>{{ shortDateLabel }}</span>
+          <app-icon name="calendar" [width]="14" [height]="14"></app-icon>
+        </button>
+
+        <button
+          type="button"
+          class="filter-icon-btn"
+          [class.has-filters]="activeFilterCount > 0 || showFilters"
+          (click)="showFilters = !showFilters; showDatePicker = false"
+          aria-label="Filters"
+        >
+          <app-icon name="sliders-horizontal" [width]="16" [height]="16"></app-icon>
+          @if (activeFilterCount > 0) {
+            <span class="filter-dot"></span>
+          }
+        </button>
+      </div>
+    </div>
+
+    <!-- Inline Month/Year Picker Dropdown -->
+    @if (showDatePicker) {
+      <div class="date-popover">
+        <select [(ngModel)]="selectedMonth" (ngModelChange)="onMonthChange()">
+          @for (month of availableMonths; track month) {
+            <option [ngValue]="months.indexOf(month) + 1">{{ month }}</option>
+          }
+        </select>
+        <select [(ngModel)]="selectedYear" (ngModelChange)="onYearChange()">
+          @for (year of years; track year) {
+            <option [ngValue]="year">{{ year }}</option>
+          }
+        </select>
+      </div>
+    }
+
+    <!-- Expandable Filter Panel -->
+    @if (showFilters) {
+      <div class="filter-panel">
+        <div class="source-pills">
+          <button type="button" [class.active]="filterSource === 'all'" (click)="filterSource = 'all'">All</button>
+          <button type="button" [class.active]="filterSource === 'one_time'" (click)="filterSource = 'one_time'">One-time</button>
+          <button type="button" [class.active]="filterSource === 'recurring'" (click)="filterSource = 'recurring'">Recurring</button>
+        </div>
+
+        <div class="filter-grid">
+          <select [(ngModel)]="filterType">
+            <option value="all">All Types</option>
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+            <option value="transfer">Transfer</option>
+          </select>
+
+          <select [(ngModel)]="filterAccountId">
+            <option [ngValue]="null">All Accounts</option>
+            @for (acc of accounts; track acc.id) {
+              <option [ngValue]="acc.id">{{ acc.name }}</option>
+            }
+          </select>
+
+          <select [(ngModel)]="filterCategoryId">
+            <option [ngValue]="null">All Categories</option>
+            @for (cat of categories; track cat.id) {
+              <option [ngValue]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+
+          <select [(ngModel)]="filterPaymentMethodId">
+            <option [ngValue]="null">All Methods</option>
+            @for (pm of paymentMethods; track pm.id) {
+              <option [ngValue]="pm.id">{{ pm.name }}</option>
+            }
+          </select>
+
+          <select [(ngModel)]="filterTagId">
+            <option [ngValue]="null">All Tags</option>
+            @for (tag of tags; track tag.id) {
+              <option [ngValue]="tag.id">{{ tag.name }}</option>
+            }
+          </select>
+
+          <select [(ngModel)]="filterStatus">
+            <option value="all">All Status</option>
+            <option value="completed">Completed</option>
+            <option value="pending">Pending</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        @if (activeFilterCount > 0) {
+          <button type="button" class="clear-filters-btn" (click)="clearFilters()">Clear all filters</button>
+        }
+      </div>
+    }
+
+    <!-- Received / Spent / Net Balance Pill Bars -->
+    @if (summary; as data) {
+      <div class="summary-bars">
+        <div class="summary-bar-row">
+          <span class="bar-label">Received</span>
+          <button type="button" class="bar-pill is-income" (click)="filterBySummaryRow('income')">
+            <strong>{{ formatAmount(data.total_received) }}</strong>
+            <app-icon name="chevron-right" [width]="16" [height]="16"></app-icon>
+          </button>
+        </div>
+
+        <div class="summary-bar-row">
+          <span class="bar-label">Spent</span>
+          <button type="button" class="bar-pill is-spent" (click)="filterBySummaryRow('expense')">
+            <strong>{{ formatAmount(data.total_spent) }}</strong>
+            <app-icon name="chevron-right" [width]="16" [height]="16"></app-icon>
+          </button>
+        </div>
+
+        <div class="summary-bar-row">
+          <span class="bar-label">Net Balance</span>
+          <button type="button" class="bar-pill is-balance" (click)="filterBySummaryRow('all')">
+            <strong>{{ formatAmount(data.net_balance) }}</strong>
+            <app-icon name="chevron-right" [width]="16" [height]="16"></app-icon>
+          </button>
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- Grouped Transactions List Card -->
+  <section class="tx-list-card">
+    @if (errorMessage) {
+      <div class="message error">{{ errorMessage }} <button type="button" (click)="loadTransactions()">Retry</button></div>
+    }
+
+    @for (group of groupedTransactions; track group.label) {
+      <div class="tx-group">
+        <div class="group-header">
+          <span>{{ group.label }}</span>
+        </div>
+
+        @for (tx of group.items; track tx.transaction_type + '-' + tx.id) {
+          <button type="button" class="tx-row" (click)="openDetails(tx)">
+            <div class="tx-icon" [style.background]="tx.category_color || '#383838'">
+              <app-icon [name]="tx.category_icon || 'tag'" [width]="20" [height]="20"></app-icon>
+            </div>
+
+            <div class="tx-info">
+              <div class="tx-title-row">
+                <strong>{{ tx.title }}</strong>
+                @if ($any(tx).recurring_transaction_id) {
+                  <span class="recurring-badge" title="Recurring">
+                    <app-icon name="repeat" [width]="11" [height]="11"></app-icon>
+                  </span>
+                }
+              </div>
+              @if (tx.transaction_type === 'transfer') {
+                <small>Transfer</small>
+              } @else {
+                <small>{{ tx.category_name || 'Uncategorized' }} - {{ tx.payment_method_name || tx.account_name }}</small>
+              }
+            </div>
+
+            <span
+              class="amount-pill"
+              [class.is-income]="tx.transaction_type === 'income'"
+              [class.is-spent]="tx.transaction_type === 'expense'"
+              [class.is-transfer]="tx.transaction_type === 'transfer'"
+            >
+              {{ tx.transaction_type === 'income' ? '+' : (tx.transaction_type === 'expense' ? '-' : '') }}{{ formatAmount(tx.amount) }}
+            </span>
+          </button>
+        }
+      </div>
+    } @empty {
+      @if (!loadingTransactions) {
+        <div class="empty-state">
+          <h3>No transactions found</h3>
+          <p>{{ activeFilterCount > 0 || searchQuery ? 'Try adjusting your filters or search.' : 'Tap + Transaction to add one.' }}</p>
+        </div>
+      }
+    }
+
+    @if (loadingTransactions) {
+      <div class="loading-more">Loading transactions...</div>
+    }
+  </section>
+
+  <!-- Details Overlay: View mode (Edit opens the shared app-create-transaction-ex / app-form-shell) -->
+  @if (showDetails && selectedTransaction) {
+    <div class="details-overlay" (click)="closeDetails()">
+      <div class="details-panel" (click)="$event.stopPropagation()">
+        <div class="details-topbar">
+          <button type="button" class="details-back-btn" (click)="closeDetails()" aria-label="Back">
+            <app-icon name="chevron-left" [width]="20" [height]="20"></app-icon>
+          </button>
+          <h2>{{ selectedTransaction.transaction_type === 'transfer' ? 'Transfer Details' : 'Transaction Details' }}</h2>
+          <button type="button" class="details-close-btn" (click)="closeDetails()" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="details-body">
+          <div class="detail-hero">
+            <div class="tx-icon large" [style.background]="selectedTransaction.category_color || '#383838'">
+              <app-icon [name]="selectedTransaction.category_icon || 'tag'" [width]="24" [height]="24"></app-icon>
+            </div>
+            <div>
+              <h3>{{ selectedTransaction.title }}</h3>
+              <strong
+                [class.income-text]="selectedTransaction.transaction_type === 'income'"
+                [class.spent-text]="selectedTransaction.transaction_type === 'expense'"
+              >
+                {{ selectedTransaction.transaction_type === 'income' ? '+' : (selectedTransaction.transaction_type === 'expense' ? '-' : '') }}{{ formatAmount(selectedTransaction.amount) }}
+              </strong>
+            </div>
+          </div>
+
+          <div class="details-list">
+            <div class="detail-item"><span>Type</span><strong>{{ selectedTransaction.transaction_type | titlecase }}</strong></div>
+            @if (selectedTransaction.transaction_type === 'transfer') {
+              <div class="detail-item"><span>From Account</span><strong>{{ selectedTransaction.account_name }}</strong></div>
+              <div class="detail-item"><span>To Account</span><strong>{{ $any(selectedTransaction).to_account_name || '—' }}</strong></div>
+            } @else {
+              <div class="detail-item"><span>Category</span><strong>{{ selectedTransaction.category_name || 'Uncategorized' }}</strong></div>
+              <div class="detail-item"><span>Account</span><strong>{{ selectedTransaction.account_name }}</strong></div>
+              <div class="detail-item"><span>Payment Method</span><strong>{{ selectedTransaction.payment_method_name || 'Not specified' }}</strong></div>
+            }
+            <div class="detail-item"><span>Date</span><strong>{{ selectedTransaction.transaction_date | date:'dd MMM yyyy, hh:mm a' }}</strong></div>
+            @if (selectedTransaction.reference_number) {
+              <div class="detail-item is-full"><span>Reference</span><strong>{{ selectedTransaction.reference_number }}</strong></div>
+            }
+            @if (selectedTransaction.description) {
+              <div class="detail-item is-full"><span>Description</span><strong>{{ selectedTransaction.description }}</strong></div>
+            }
+          </div>
+        </div>
+
+        <div class="details-actions">
+          <button type="button" class="edit-btn" (click)="openEditTransaction()">Edit</button>
+          <button type="button" class="delete-btn" (click)="deleteSelectedTransaction()" [disabled]="deletingTransaction">
+            {{ deletingTransaction ? 'Deleting...' : 'Delete' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

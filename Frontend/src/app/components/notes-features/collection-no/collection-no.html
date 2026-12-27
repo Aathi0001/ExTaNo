@@ -1,0 +1,182 @@
+<div class="collection-no-container">
+  @if (selectedFolder) {
+    <!-- Folder Detail View (Screenshot 4) -->
+    <div class="folder-detail-view">
+      <div
+        class="folder-detail-header"
+        [style.background]="selectedFolder.color || '#FDE07B'"
+      >
+        <button
+          type="button"
+          class="folder-back-btn"
+          (click)="closeFolder()"
+          aria-label="Back to Collections"
+        >
+          <app-icon name="chevron-left" [width]="20" [height]="20"></app-icon>
+        </button>
+        <h3 class="folder-detail-title">{{ selectedFolder.name }}</h3>
+        <button
+          type="button"
+          class="folder-add-btn"
+          (click)="onAddInFolder()"
+          aria-label="Add note to folder"
+        >
+          <app-icon name="plus" [width]="18" [height]="18"></app-icon>
+        </button>
+      </div>
+
+      @if (loadingFolderNotes) {
+        <div class="state-box"><p>Loading folder notes...</p></div>
+      } @else if (folderNotes.length === 0) {
+        <div class="state-box">
+          <p>No notes in this folder</p>
+          <span>Tap + above to add one</span>
+        </div>
+      } @else {
+        <div class="folder-notes-list">
+          @for (note of folderNotes; track note.id) {
+            <button
+              type="button"
+              class="folder-note-row"
+              (click)="onNoteClick(note.id)"
+            >
+              <span class="folder-note-title">{{ note.title }}</span>
+              <app-icon name="more-vertical" [width]="16" [height]="16"></app-icon>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <!-- Smart Collections (Screenshots 2 & 3) -->
+    <div class="smart-collections">
+      <!-- Pinned -->
+      <section class="collection-bar pinned" [class.expanded]="expandedCollection === 'pinned'">
+        <button
+          type="button"
+          class="collection-bar-header"
+          (click)="toggleCollection('pinned')"
+        >
+          <div class="bar-text">
+            <h4>Pinned</h4>
+            <span>{{ summary.pinned_count }} Notes</span>
+          </div>
+          <span class="bar-menu-icon">
+            <app-icon
+              [name]="expandedCollection === 'pinned' ? 'chevron-up' : 'more-vertical'"
+              [width]="18"
+              [height]="18"
+            ></app-icon>
+          </span>
+        </button>
+        @if (expandedCollection === 'pinned') {
+          <div class="collection-expanded-body">
+            <app-recent-no
+              collectionFilter="pinned"
+              [searchQuery]="searchQuery"
+              [refreshTrigger]="refreshTrigger"
+              (openNote)="onNoteClick($event)"
+            ></app-recent-no>
+          </div>
+        }
+      </section>
+
+      <!-- Locked Notes -->
+      <section class="collection-bar locked" [class.expanded]="expandedCollection === 'locked'">
+        <button
+          type="button"
+          class="collection-bar-header"
+          (click)="toggleCollection('locked')"
+        >
+          <div class="bar-text">
+            <h4>Locked Notes</h4>
+            <span>{{ summary.locked_count }} Notes</span>
+          </div>
+          <span class="bar-menu-icon">
+            <app-icon
+              [name]="expandedCollection === 'locked' ? 'chevron-up' : 'more-vertical'"
+              [width]="18"
+              [height]="18"
+            ></app-icon>
+          </span>
+        </button>
+        @if (expandedCollection === 'locked') {
+          <div class="collection-expanded-body">
+            <app-recent-no
+              collectionFilter="locked"
+              [searchQuery]="searchQuery"
+              [refreshTrigger]="refreshTrigger"
+              (openNote)="onNoteClick($event)"
+            ></app-recent-no>
+          </div>
+        }
+      </section>
+
+      <!-- Liked -->
+      <section class="collection-bar liked" [class.expanded]="expandedCollection === 'liked'">
+        <button
+          type="button"
+          class="collection-bar-header"
+          (click)="toggleCollection('liked')"
+        >
+          <div class="bar-text">
+            <h4>Liked</h4>
+            <span>{{ summary.liked_count }} Notes</span>
+          </div>
+          <span class="bar-menu-icon">
+            <app-icon
+              [name]="expandedCollection === 'liked' ? 'chevron-up' : 'more-vertical'"
+              [width]="18"
+              [height]="18"
+            ></app-icon>
+          </span>
+        </button>
+        @if (expandedCollection === 'liked') {
+          <div class="collection-expanded-body">
+            <app-recent-no
+              collectionFilter="liked"
+              [searchQuery]="searchQuery"
+              [refreshTrigger]="refreshTrigger"
+              (openNote)="onNoteClick($event)"
+            ></app-recent-no>
+          </div>
+        }
+      </section>
+    </div>
+
+    <!-- Folders Section -->
+    <div class="folders-section">
+      <div class="folders-header">
+        <h4>Folders</h4>
+      </div>
+
+      @if (filteredFolders.length === 0 && !loading) {
+        <div class="state-box small">
+          <p>No folders found</p>
+        </div>
+      } @else {
+        <div class="folders-grid">
+          @for (folder of filteredFolders; track folder.id) {
+            <button
+              type="button"
+              class="folder-card"
+              (click)="openFolder(folder)"
+            >
+              <span
+                class="folder-tab"
+                [style.background]="folder.color || '#FDE07B'"
+              ></span>
+              <div
+                class="folder-body"
+                [style.background]="folder.color || '#FDE07B'"
+              >
+                <span class="folder-name">{{ folder.name }}</span>
+                <span class="folder-count">{{ folder.note_count }} Notes</span>
+              </div>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

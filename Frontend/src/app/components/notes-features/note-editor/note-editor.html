@@ -1,0 +1,185 @@
+<div class="note-editor-shell">
+  @if (showColorPicker || showFolderPicker || showTagPicker || showMoreMenu) {
+    <div class="popover-backdrop" (click)="closePopovers()"></div>
+  }
+
+  <!-- Top Header -->
+  <header class="editor-header">
+    <button type="button" class="header-back-btn" (click)="saveAndClose()" [disabled]="saving" aria-label="Save and go back">
+      <app-icon name="chevron-left" [width]="22" [height]="22"></app-icon>
+    </button>
+    <h2>Notes</h2>
+    <button type="button" class="header-save-btn" (click)="saveAndClose()" [disabled]="saving">
+      {{ saving ? 'Saving...' : 'Done' }}
+    </button>
+  </header>
+
+  <!-- Title + Folder + Color Row -->
+  <div class="editor-meta-row">
+    <div class="title-box">
+      <input type="text" [(ngModel)]="title" placeholder="Untitled" maxlength="200" />
+      <div class="picker-wrap">
+        <button type="button" class="meta-icon-btn" (click)="toggleFolderPicker()" [title]="selectedFolderLabel" aria-label="Choose folder">
+          <app-icon name="folder" [width]="18" [height]="18"></app-icon>
+        </button>
+
+        @if (showFolderPicker) {
+          <div class="dropdown-popover folder-popover">
+            <div class="popover-search-row">
+              <input type="text" [(ngModel)]="folderSearch" placeholder="Search folders..." />
+            </div>
+
+            @if (!folderSearch.trim() && browseParentId !== null) {
+              <div class="folder-breadcrumb">
+                <button type="button" class="crumb-btn" (click)="goToFolderParent()">
+                  <app-icon name="chevron-left" [width]="14" [height]="14"></app-icon>
+                  <span>{{ currentBrowseFolder?.name }}</span>
+                </button>
+              </div>
+            }
+
+            <div class="folder-list-scroll">
+              @if (!folderSearch.trim() && browseParentId === null) {
+                <button type="button" [class.active]="selectedFolderId === null" (click)="selectFolder(null)">
+                  <span>No folder</span>
+                </button>
+              }
+
+              @for (folder of displayedFolders; track folder.id) {
+                <div class="folder-item-row" [class.active]="selectedFolderId === folder.id">
+                  <button type="button" class="folder-select-btn" (click)="selectFolder(folder.id)">
+                    <app-icon name="folder" [width]="14" [height]="14"></app-icon>
+                    <span class="folder-name">{{ folderSearch.trim() ? getFolderPath(folder.id) : folder.name }}</span>
+                  </button>
+                  @if (!folderSearch.trim() && getFolderDepth(folder.id) < 3) {
+                    <button type="button" class="folder-drill-btn" (click)="drillIntoFolder(folder.id)" aria-label="Open subfolders">
+                      <app-icon name="chevron-right" [width]="14" [height]="14"></app-icon>
+                    </button>
+                  }
+                </div>
+              } @empty {
+                <span class="empty-msg">No folders found</span>
+              }
+            </div>
+
+            @if (canCreateSubfolderHere) {
+              @if (!showNewFolderInput) {
+                <button type="button" class="new-folder-trigger" (click)="showNewFolderInput = true">
+                  + {{ browseParentId === null ? 'New folder' : 'New subfolder' }}
+                </button>
+              } @else {
+                <div class="new-folder-row">
+                  <input type="text" [(ngModel)]="newFolderName" placeholder="Folder name" maxlength="100" (keyup.enter)="createFolderHere()" />
+                  <button type="button" class="mini-save-btn" (click)="createFolderHere()" [disabled]="creatingFolder || !newFolderName.trim()">Add</button>
+                </div>
+              }
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="picker-wrap">
+      <button type="button" class="color-trigger" (click)="toggleColorPicker()" aria-label="Note color">
+        <span class="color-circle" [style.background]="selectedColor"></span>
+        <app-icon name="chevron-down" [width]="14" [height]="14"></app-icon>
+      </button>
+
+      @if (showColorPicker) {
+        <div class="dropdown-popover color-popover">
+          @for (color of cardColors; track color) {
+            <button type="button" class="swatch-btn" [style.background]="color" [class.selected]="selectedColor === color" (click)="selectColor(color)"></button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Writing Canvas -->
+  <div class="editor-canvas" [class.light-canvas]="!isDarkCanvas" [style.background]="selectedColor">
+    @if (loading) {
+      <p class="loading-text">Loading note...</p>
+    } @else {
+      <textarea class="note-textarea" [(ngModel)]="content" placeholder="Start Writing..."></textarea>
+
+      @if (checklistItems.length > 0) {
+        <div class="checklist-section">
+          @for (item of checklistItems; track $index; let i = $index) {
+            <div class="checklist-row">
+              <input type="checkbox" [(ngModel)]="item.is_completed" />
+              <input type="text" class="checklist-input" [class.done]="item.is_completed" [(ngModel)]="item.content" placeholder="List item..." />
+              <button type="button" class="remove-item-btn" (click)="removeChecklistItem(i)" aria-label="Remove item">×</button>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Bottom Horizontal Tags Area -->
+      <div class="tags-area">
+        @for (tag of selectedTags; track tag.id) {
+          <span class="tag-chip" [style.background]="tag.color || '#E6F463'">
+            {{ tag.name }}
+            <button type="button" (click)="toggleTag(tag.id)">×</button>
+          </span>
+        }
+
+        <div class="picker-wrap tag-picker-wrap">
+          <button type="button" class="add-tag-pill" (click)="showTagPicker = !showTagPicker">
+            <app-icon name="tag" [width]="14" [height]="14"></app-icon>
+            <span>Add Tag</span>
+          </button>
+
+          @if (showTagPicker) {
+            <div class="dropdown-popover tag-popover">
+              <input type="text" class="tag-search-input" [(ngModel)]="tagSearch" placeholder="Filter tags..." />
+              <div class="tag-scroll-row">
+                @if (filteredTags.length === 0) {
+                  <span class="empty-msg">No tags found.</span>
+                } @else {
+                  @for (tag of filteredTags; track tag.id) {
+                    <button type="button" class="tag-option-chip" [class.active]="selectedTagIds.includes(tag.id)" (click)="toggleTag(tag.id)">
+                      <span class="mini-dot" [style.background]="tag.color || '#E6F463'"></span>
+                      <span>{{ tag.name }}</span>
+                    </button>
+                  }
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Floating Bottom Toolbar -->
+  <div class="editor-toolbar">
+    <button type="button" class="tool-btn" title="Image (coming soon)">
+      <app-icon name="image" [width]="20" [height]="20"></app-icon>
+    </button>
+    <button type="button" class="tool-btn" title="Draw (coming soon)">
+      <app-icon name="brush" [width]="20" [height]="20"></app-icon>
+    </button>
+    <button type="button" class="tool-btn" (click)="addChecklistItem()" title="Add checklist item">
+      <app-icon name="list-checks" [width]="20" [height]="20"></app-icon>
+    </button>
+    <button type="button" class="tool-btn" title="Text style">
+      <app-icon name="baseline" [width]="20" [height]="20"></app-icon>
+    </button>
+    <div class="picker-wrap">
+      <button type="button" class="tool-btn" (click)="showMoreMenu = !showMoreMenu" title="More options">
+        <app-icon name="ellipsis-vertical" [width]="20" [height]="20"></app-icon>
+      </button>
+
+      @if (showMoreMenu) {
+        <div class="dropdown-popover more-popover">
+          <button type="button" (click)="isPinned = !isPinned; showMoreMenu = false">{{ isPinned ? 'Unpin note' : 'Pin note' }}</button>
+          <button type="button" (click)="isLiked = !isLiked; showMoreMenu = false">{{ isLiked ? 'Unlike note' : 'Like note' }}</button>
+          <button type="button" (click)="isLocked = !isLocked; showMoreMenu = false">{{ isLocked ? 'Unlock note' : 'Lock note' }}</button>
+          @if (noteId !== null) {
+            <button type="button" class="danger" (click)="deleteCurrentNote()">Delete note</button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

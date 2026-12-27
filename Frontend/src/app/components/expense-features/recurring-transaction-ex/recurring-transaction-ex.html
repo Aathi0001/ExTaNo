@@ -1,0 +1,215 @@
+<div class="recurring-container">
+  @if (errorMessage) { <div class="message error">{{ errorMessage }}</div> }
+  @if (successMessage) { <div class="message success">{{ successMessage }}</div> }
+
+  <!-- Segmented Pill Toggle -->
+  <div class="recurring-tabs">
+    <button type="button" [class.active]="selectedTab === 'active'" (click)="selectedTab = 'active'">
+      Active <span>{{ activeCount }}</span>
+    </button>
+    <button type="button" [class.active]="selectedTab === 'inactive'" (click)="selectedTab = 'inactive'">
+      Inactive <span>{{ inactiveCount }}</span>
+    </button>
+  </div>
+
+  @if (loading) {
+    <div class="loading-state">Loading recurring transactions...</div>
+  } @else {
+    <div class="recurring-list">
+      @if (filteredTransactions.length === 0) {
+        <div class="empty-state">
+          <h3>No {{ selectedTab }} recurring transactions</h3>
+          <p>{{ selectedTab === 'active' ? 'Tap + Schedule to add regular income or expenses.' : 'Deactivated recurring transactions will appear here.' }}</p>
+        </div>
+      }
+
+      @for (item of filteredTransactions; track item.id) {
+        <button type="button" class="recurring-row" (click)="openDetails(item)">
+          <div class="transaction-icon" [style.background]="item.category_color || '#383838'">
+            <app-icon [name]="item.transaction_type === 'income' ? 'arrow-down-left' : 'arrow-up-right'" [width]="20" [height]="20"></app-icon>
+          </div>
+
+          <div class="transaction-info">
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.frequency | titlecase }} &middot; {{ item.category_name || 'Uncategorized' }}</p>
+            <small>Next: {{ item.next_due_date | date:'dd MMM yyyy' }}</small>
+          </div>
+
+          <div class="transaction-amount" [class.income]="item.transaction_type === 'income'">
+            <strong>{{ item.transaction_type === 'income' ? '+' : '-' }}{{ item.amount | currency:'INR':'symbol':'1.0-2' }}</strong>
+            <span>{{ item.account_name }}</span>
+          </div>
+
+          <span class="row-arrow">›</span>
+        </button>
+      }
+    </div>
+  }
+
+  <app-create-fab text="Schedule" label="Add recurring transaction" (clicked)="openCreateForm()"></app-create-fab>
+
+  <!-- Details Overlay: Fits card on Mobile, Centered Modal on Desktop -->
+  @if (showDetails && selectedTransaction) {
+    <div class="details-overlay" (click)="closeDetails()">
+      <div class="details-panel" (click)="$event.stopPropagation()">
+        <div class="details-topbar">
+          <button type="button" class="details-back-btn" aria-label="Back" (click)="closeDetails()">
+            <app-icon name="chevron-left" [width]="20" [height]="20"></app-icon>
+          </button>
+          <h2>Recurring Details</h2>
+          <button type="button" class="details-close-btn" aria-label="Close" (click)="closeDetails()">&times;</button>
+        </div>
+
+        <div class="details-body">
+          <div class="details-heading">
+            <div class="transaction-icon large" [style.background]="selectedTransaction.category_color || '#383838'">
+              <app-icon [name]="selectedTransaction.transaction_type === 'income' ? 'arrow-down-left' : 'arrow-up-right'" [width]="24" [height]="24"></app-icon>
+            </div>
+            <div class="heading-meta">
+              <h3>{{ selectedTransaction.title }}</h3>
+              <strong [class.income]="selectedTransaction.transaction_type === 'income'">
+                {{ selectedTransaction.transaction_type === 'income' ? '+' : '-' }}{{ selectedTransaction.amount | currency:'INR':'symbol':'1.2-2' }}
+              </strong>
+            </div>
+            <span class="status" [class.inactive]="!selectedTransaction.is_active">
+              {{ selectedTransaction.is_active ? 'Active' : 'Inactive' }}
+            </span>
+          </div>
+
+          <div class="details-list">
+            <div class="detail-item"><span>Type</span><strong>{{ selectedTransaction.transaction_type | titlecase }}</strong></div>
+            <div class="detail-item"><span>Frequency</span><strong>{{ selectedTransaction.frequency | titlecase }}</strong></div>
+            <div class="detail-item"><span>Category</span><strong>{{ selectedTransaction.category_name || 'Uncategorized' }}</strong></div>
+            <div class="detail-item"><span>Account</span><strong>{{ selectedTransaction.account_name }}</strong></div>
+            <div class="detail-item"><span>Payment Method</span><strong>{{ selectedTransaction.payment_method_name || 'Not linked' }}</strong></div>
+            <div class="detail-item"><span>Next Due</span><strong>{{ selectedTransaction.next_due_date | date:'dd MMM yyyy' }}</strong></div>
+            <div class="detail-item"><span>Start Date</span><strong>{{ selectedTransaction.start_date | date:'dd MMM yyyy' }}</strong></div>
+            <div class="detail-item"><span>End Date</span><strong>{{ selectedTransaction.end_date ? (selectedTransaction.end_date | date:'dd MMM yyyy') : 'No end date' }}</strong></div>
+            <div class="detail-item is-full"><span>Description</span><strong>{{ selectedTransaction.description || 'No description' }}</strong></div>
+          </div>
+        </div>
+
+        <div class="details-actions">
+          <button type="button" class="edit-btn" (click)="openEditForm()">Edit</button>
+          <button type="button" class="status-btn" [class.activate-btn]="!selectedTransaction.is_active" (click)="toggleTransactionStatus()">
+            {{ selectedTransaction.is_active ? 'Deactivate' : 'Activate' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Create / Edit Form using FormShell -->
+  <app-form-shell
+    [open]="showForm"
+    [title]="isEditing ? 'Edit Recurring Transaction' : 'New Recurring Transaction'"
+    [subtitle]="isEditing ? 'Update your recurring schedule.' : 'Schedule regular income or expenses.'"
+    [saveLabel]="isEditing ? 'Save Changes' : 'Create Schedule'"
+    [saving]="saving"
+    [error]="formError"
+    (closed)="closeForm()"
+    (saved)="saveRecurringTransaction()"
+  >
+    <div [formGroup]="form">
+      <div class="form-group">
+        <label for="recTitle">Title</label>
+        <input id="recTitle" type="text" formControlName="title" placeholder="e.g. Monthly Rent or Salary" maxlength="100" />
+        @if (getError('title', 'Title')) {
+          <small class="field-error">{{ getError('title', 'Title') }}</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Transaction Type</label>
+        <div class="type-options">
+          <button type="button" [class.selected]="form.controls.transaction_type.value === 'expense'" (click)="onTransactionTypeChange('expense')">Expense</button>
+          <button type="button" [class.selected]="form.controls.transaction_type.value === 'income'" (click)="onTransactionTypeChange('income')">Income</button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="recAmount">Amount (₹)</label>
+          <input id="recAmount" type="number" formControlName="amount" min="0.01" step="0.01" placeholder="0.00" />
+          @if (getError('amount', 'Amount')) {
+            <small class="field-error">{{ getError('amount', 'Amount') }}</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="recFrequency">Frequency</label>
+          <select id="recFrequency" formControlName="frequency">
+            @for (freq of frequencies; track freq) {
+              <option [value]="freq">{{ freq | titlecase }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="recAccount">Account</label>
+          <select id="recAccount" formControlName="account_id">
+            <option [ngValue]="0" disabled>Select account</option>
+            @for (account of activeAccounts; track account.id) {
+              <option [ngValue]="account.id">{{ account.name }}</option>
+            }
+          </select>
+          @if (getError('account_id', 'Account')) {
+            <small class="field-error">Please select an account.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="recCategory">Category <span>(Optional)</span></label>
+          <select id="recCategory" formControlName="category_id">
+            <option [ngValue]="null">No category</option>
+            @for (category of activeCategories; track category.id) {
+              <option [ngValue]="category.id">{{ category.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="recPaymentMethod">Payment Method <span>(Optional)</span></label>
+        <select id="recPaymentMethod" formControlName="payment_method_id">
+          <option [ngValue]="null">No payment method</option>
+          @for (method of activePaymentMethods; track method.id) {
+            <option [ngValue]="method.id">{{ method.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="recStartDate">Start Date</label>
+          <input id="recStartDate" type="date" formControlName="start_date" />
+          @if (getError('start_date', 'Start Date')) {
+            <small class="field-error">{{ getError('start_date', 'Start Date') }}</small>
+          }
+        </div>
+        <div class="form-group">
+          <label for="recNextDue">Next Due Date</label>
+          <input id="recNextDue" type="date" formControlName="next_due_date" />
+          @if (getError('next_due_date', 'Next Due Date')) {
+            <small class="field-error">{{ getError('next_due_date', 'Next Due Date') }}</small>
+          }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="recEndDate">End Date <span>(Optional)</span></label>
+        <input id="recEndDate" type="date" formControlName="end_date" />
+      </div>
+
+      <div class="form-group">
+        <label for="recDescription">Description <span>(Optional)</span></label>
+        <textarea id="recDescription" formControlName="description" rows="2" maxlength="500" placeholder="Add a short note..."></textarea>
+        @if (getError('description', 'Description')) {
+          <small class="field-error">{{ getError('description', 'Description') }}</small>
+        }
+      </div>
+    </div>
+  </app-form-shell>
+</div>

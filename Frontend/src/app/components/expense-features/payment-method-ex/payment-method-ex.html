@@ -1,0 +1,143 @@
+<div class="payment-container">
+  @if (errorMessage) { <div class="message error">{{ errorMessage }}</div> }
+  @if (successMessage) { <div class="message success">{{ successMessage }}</div> }
+
+  <!-- Segmented Pill Toggle -->
+  <div class="payment-tabs">
+    <button type="button" [class.active]="selectedTab === 'active'" (click)="selectedTab = 'active'">
+      Active <span>{{ activeCount }}</span>
+    </button>
+    <button type="button" [class.active]="selectedTab === 'inactive'" (click)="selectedTab = 'inactive'">
+      Inactive <span>{{ inactiveCount }}</span>
+    </button>
+  </div>
+
+  @if (loading) {
+    <div class="loading-state">Loading payment methods...</div>
+  } @else {
+    <div class="payment-list">
+      @if (filteredPaymentMethods.length === 0) {
+        <div class="empty-state">
+          <h3>No {{ selectedTab }} payment methods</h3>
+          <p>{{ selectedTab === 'active' ? 'Tap + Method to create one.' : 'There are no inactive payment methods.' }}</p>
+        </div>
+      }
+
+      @for (method of filteredPaymentMethods; track method.id) {
+        <button type="button" class="payment-row" (click)="openPaymentMethodDetails(method)">
+          <div class="payment-icon" [ngClass]="'icon-' + method.method_type">
+            <app-icon [name]="getMethodIcon(method.method_type)" [width]="20" [height]="20"></app-icon>
+          </div>
+          <div class="payment-info">
+            <h3>{{ method.name }}</h3>
+            <p>{{ getMethodTypeLabel(method.method_type) }}</p>
+          </div>
+          <div class="payment-account">
+            <strong>{{ method.account_name || 'No link' }}</strong>
+          </div>
+          <span class="row-arrow">›</span>
+        </button>
+      }
+    </div>
+  }
+
+  <app-create-fab text="Method" label="Add payment method" (clicked)="openCreateForm()"></app-create-fab>
+
+  <!-- Payment Method Details: Fits card on Mobile, Centered Modal on Desktop -->
+  @if (showDetails && selectedPaymentMethod) {
+    <div class="details-overlay" (click)="closePaymentMethodDetails()">
+      <div class="details-panel" (click)="$event.stopPropagation()">
+        <div class="details-topbar">
+          <button type="button" class="details-back-btn" aria-label="Back" (click)="closePaymentMethodDetails()">
+            <app-icon name="chevron-left" [width]="20" [height]="20"></app-icon>
+          </button>
+          <h2>Payment Details</h2>
+          <button type="button" class="details-close-btn" aria-label="Close" (click)="closePaymentMethodDetails()">&times;</button>
+        </div>
+
+        <div class="details-body">
+          <div class="details-heading">
+            <div class="payment-icon" [ngClass]="'icon-' + selectedPaymentMethod.method_type">
+              <app-icon [name]="getMethodIcon(selectedPaymentMethod.method_type)" [width]="22" [height]="22"></app-icon>
+            </div>
+            <div>
+              <h3>{{ selectedPaymentMethod.name }}</h3>
+              <span class="status" [class.inactive]="!selectedPaymentMethod.is_active">
+                {{ selectedPaymentMethod.is_active ? 'Active' : 'Inactive' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="details-list">
+            <div class="detail-item"><span>Payment Type</span><strong>{{ getMethodTypeLabel(selectedPaymentMethod.method_type) }}</strong></div>
+            <div class="detail-item"><span>Linked Account</span><strong>{{ selectedPaymentMethod.account_name || 'No linked account' }}</strong></div>
+            <div class="detail-item"><span>Created On</span><strong>{{ selectedPaymentMethod.created_at | date:'dd MMM yyyy' }}</strong></div>
+            <div class="detail-item"><span>Last Updated</span><strong>{{ selectedPaymentMethod.updated_at | date:'dd MMM yyyy' }}</strong></div>
+            <div class="detail-item is-full"><span>Description</span><strong>{{ selectedPaymentMethod.description || 'No description added' }}</strong></div>
+          </div>
+        </div>
+
+        <div class="details-actions">
+          <button type="button" class="edit-btn" (click)="editSelectedPaymentMethod()">Edit Method</button>
+          <button type="button" class="status-btn" [class.activate-btn]="!selectedPaymentMethod.is_active" (click)="togglePaymentMethodStatus(selectedPaymentMethod)">
+            {{ selectedPaymentMethod.is_active ? 'Deactivate' : 'Reactivate' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Create / Edit Form using FormShell -->
+  <app-form-shell
+    [title]="isEditing ? 'Edit Payment Method' : 'Create Payment Method'"
+    [subtitle]="isEditing ? 'Update your payment method details.' : 'Add a new payment method.'"
+    [saveLabel]="isEditing ? 'Save Changes' : 'Create Method'"
+    [open]="showForm"
+    [saving]="saving"
+    [error]="formError"
+    (closed)="closeForm()"
+    (saved)="savePaymentMethod()"
+  >
+    <div [formGroup]="form">
+      <div class="form-group">
+        <label for="methodName">Payment Method Name</label>
+        <input id="methodName" type="text" formControlName="name" placeholder="e.g. Google Pay" maxlength="100" />
+        @if (getError('name', 'Payment Method Name')) {
+          <small class="field-error">{{ getError('name', 'Payment Method Name') }}</small>
+        }
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="methodType">Payment Type</label>
+          <select id="methodType" formControlName="method_type">
+            @for (type of methodTypes; track type.value) {
+              <option [value]="type.value">{{ type.label }}</option>
+            }
+          </select>
+          @if (getError('method_type', 'Payment Type')) {
+            <small class="field-error">{{ getError('method_type', 'Payment Type') }}</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="linkedAccount">Linked Account <span>(Optional)</span></label>
+          <select id="linkedAccount" formControlName="account_id">
+            <option [ngValue]="null">No linked account</option>
+            @for (account of activeAccounts; track account.id) {
+              <option [ngValue]="account.id">{{ account.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="methodDescription">Description <span>(Optional)</span></label>
+        <textarea id="methodDescription" formControlName="description" rows="3" placeholder="Add a short description" maxlength="500"></textarea>
+        @if (getError('description', 'Description')) {
+          <small class="field-error">{{ getError('description', 'Description') }}</small>
+        }
+      </div>
+    </div>
+  </app-form-shell>
+</div>

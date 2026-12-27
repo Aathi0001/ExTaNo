@@ -1,0 +1,243 @@
+@use '../../../../_variable' as *;
+
+.collection-no-container {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+  padding-bottom: 84px;
+}
+
+.smart-collections {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+}
+
+.collection-bar {
+  border-radius: $radius-xl;
+  overflow: hidden;
+  color: #161616;
+
+  &.pinned {
+    background: #e6f463;
+  }
+
+  &.locked {
+    background: #ffffff;
+  }
+
+  &.liked {
+    background: #bfe3ff;
+  }
+}
+
+.collection-bar-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-3 $spacing-4;
+  background: transparent;
+  border: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bar-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  h4 {
+    margin: 0;
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+  }
+
+  span {
+    font-size: $font-size-xs;
+    opacity: 0.7;
+  }
+}
+
+.bar-menu-icon {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-md;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.collection-expanded-body {
+  padding: $spacing-3;
+  background: $bg-canvas;
+  border-radius: $radius-lg;
+  margin: 0 $spacing-2 $spacing-2;
+}
+
+/* Folders section */
+.folders-section {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+}
+
+.folders-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: $spacing-2;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+
+  h4 {
+    margin: 0;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: $text-primary;
+  }
+}
+
+.folders-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-3;
+}
+
+.folder-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform $transition-fast;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.folder-tab {
+  width: 44%;
+  height: 12px;
+  border-radius: 10px 12px 0 0;
+}
+
+.folder-body {
+  width: 100%;
+  min-height: 104px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: $spacing-3;
+  border-radius: 0 $radius-xl $radius-xl $radius-xl;
+  color: #161616;
+  text-align: center;
+}
+
+.folder-name {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+}
+
+.folder-count {
+  font-size: 11px;
+  opacity: 0.68;
+}
+
+/* Folder Detail View (Screenshot 4) */
+.folder-detail-view {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+}
+
+.folder-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-2;
+  padding: $spacing-3;
+  border-radius: $radius-xl;
+  color: #161616;
+}
+
+.folder-back-btn,
+.folder-add-btn {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: $radius-full;
+  background: rgba(255, 255, 255, 0.55);
+  color: #161616;
+  cursor: pointer;
+}
+
+.folder-detail-title {
+  margin: 0;
+  flex: 1;
+  text-align: center;
+  font-size: $font-size-base;
+  font-weight: $font-weight-semibold;
+}
+
+.folder-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+}
+
+.folder-note-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-4;
+  border: none;
+  border-radius: $radius-xl;
+  background: #ffffff;
+  color: #161616;
+  font-family: $font-primary;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  text-align: left;
+  cursor: pointer;
+  transition: transform $transition-fast;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.state-box {
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-1;
+  color: $text-muted;
+  text-align: center;
+
+  &.small {
+    min-height: 100px;
+  }
+
+  p {
+    margin: 0;
+    font-size: $font-size-sm;
+    color: $text-secondary;
+  }
+
+  span {
+    font-size: $font-size-xs;
+  }
+}

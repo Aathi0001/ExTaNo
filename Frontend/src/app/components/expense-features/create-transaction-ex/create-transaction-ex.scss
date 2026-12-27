@@ -34,7 +34,7 @@
 
 .transaction-type-options {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: $spacing-2;
 
   button {
@@ -139,4 +139,9 @@
   .category-selection {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+.field-error {
+  color: $danger;
+  font-size: $font-size-xs;
 }

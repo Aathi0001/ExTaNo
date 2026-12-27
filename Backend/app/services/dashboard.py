@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models.expense import Account, Category, Transaction, Transfer
 from app.models.task import Task
-from app.models.note import Note
+from app.models.notes import Note
 from app.schemas.dashboard import DashboardResponse, MonthlySummary, RecentExpense, RecentTask, TodayTask, UpcomingTask, RecentNote, AccountSummary, ExpenseChartItem
 
 

@@ -1,0 +1,100 @@
+@if (openMenuId !== null) {
+  <div class="menu-backdrop" (click)="closeMenu()"></div>
+}
+
+<div class="recent-no-container">
+  @if (loading && notes.length === 0) {
+    <div class="state-box">
+      <p>Loading notes...</p>
+    </div>
+  } @else if (!loading && notes.length === 0) {
+    <div class="state-box">
+      <app-icon name="file-text" [width]="28" [height]="28"></app-icon>
+      <p>No notes yet</p>
+      <span>Tap + to create your first note</span>
+    </div>
+  } @else {
+    <div class="notes-masonry">
+      @for (note of notes; track note.id) {
+        <article
+          class="note-card"
+          [style.background]="note.color || '#FFFFFF'"
+          (click)="onCardClick(note)"
+        >
+          <!-- Card Header: Pin + Menu -->
+          <div class="note-card-actions">
+            @if (note.is_pinned) {
+              <span class="pin-badge" aria-label="Pinned">
+                <app-icon name="pin" [width]="14" [height]="14"></app-icon>
+              </span>
+            } @else {
+              <span></span>
+            }
+
+            <div class="menu-wrap">
+              <button
+                type="button"
+                class="more-btn"
+                (click)="toggleMenu($event, note.id)"
+                aria-label="Note options"
+              >
+                <app-icon name="more-vertical" [width]="16" [height]="16"></app-icon>
+              </button>
+
+              @if (openMenuId === note.id) {
+                <div class="card-menu" (click)="$event.stopPropagation()">
+                  <button type="button" (click)="togglePin($event, note)">
+                    {{ note.is_pinned ? 'Unpin' : 'Pin' }}
+                  </button>
+                  <button type="button" (click)="toggleLike($event, note)">
+                    {{ note.is_liked ? 'Unlike' : 'Like' }}
+                  </button>
+                  <button type="button" (click)="toggleLock($event, note)">
+                    {{ note.is_locked ? 'Unlock' : 'Lock' }}
+                  </button>
+                  <button type="button" class="danger" (click)="deleteNote($event, note)">
+                    Delete
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Thumbnail -->
+          @if (!note.is_locked && note.thumbnail_url) {
+            <div class="note-thumb">
+              <img [src]="note.thumbnail_url" [alt]="note.title" loading="lazy" />
+            </div>
+          }
+
+          <!-- Title -->
+          <h4 class="note-title">{{ note.title }}</h4>
+
+          <!-- Locked Overlay OR Preview -->
+          @if (note.is_locked) {
+            <div class="locked-overlay">
+              <app-icon name="lock" [width]="24" [height]="24"></app-icon>
+              <span>Locked</span>
+            </div>
+          } @else if (note.preview) {
+            <p class="note-preview">{{ note.preview }}</p>
+          }
+
+          <!-- Footer: Timestamp & Tags -->
+          <div class="note-footer">
+            <span class="note-time">{{ formatTime(note.updated_at) }}</span>
+            @if (note.tags.length > 0) {
+              <span class="note-tag-pill">{{ note.tags[0].name }}</span>
+            }
+          </div>
+        </article>
+      }
+    </div>
+
+    @if (hasMore) {
+      <button type="button" class="load-more-btn" [disabled]="loading" (click)="loadNotes(false)">
+        {{ loading ? 'Loading...' : 'Load more' }}
+      </button>
+    }
+  }
+</div>

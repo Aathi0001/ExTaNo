@@ -1,0 +1,351 @@
+@use '../../../../_variable' as *;
+
+.overview-container {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+  padding-bottom: 32px;
+  color: $text-primary;
+}
+
+.overview-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-2;
+}
+
+.period-label {
+  color: $text-primary;
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  white-space: nowrap;
+}
+
+.date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid $border;
+  border-radius: $radius-full;
+  background: $bg-secondary;
+  color: $text-primary;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $border-light;
+  }
+}
+
+.date-popover {
+  display: flex;
+  gap: $spacing-2;
+  padding: $spacing-2;
+  border-radius: $radius-lg;
+  background: $bg-secondary;
+  border: 1px solid $border;
+
+  select {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    background: $bg-primary;
+    color: $text-primary;
+    font-size: $font-size-xs;
+    outline: none;
+    cursor: pointer;
+
+    &:focus {
+      border-color: $primary;
+    }
+  }
+} 
+
+/* Hero Cash Flow Card */
+.hero-card {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+  padding: $spacing-4;
+  border: 1px solid $border;
+  border-radius: $radius-2xl;
+  background: $bg-secondary;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  gap: $spacing-4;
+}
+
+.donut-ring {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-full;
+}
+
+.donut-hole {
+  width: 72px;
+  height: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius-full;
+  background: $bg-secondary;
+
+  strong {
+    font-size: $font-size-base;
+    font-weight: $font-weight-bold;
+  }
+
+  span {
+    font-size: 10px;
+    color: $text-secondary;
+  }
+}
+
+.hero-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.hero-label {
+  color: $text-secondary;
+  font-size: $font-size-xs;
+}
+
+.hero-savings {
+  color: $primary;
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  overflow-wrap: anywhere;
+}
+
+.savings-pill {
+  padding: 3px 10px;
+  border-radius: $radius-full;
+  background: $tint-primary;
+  color: $primary;
+  font-size: 11px;
+  font-weight: $font-weight-medium;
+}
+
+/* Income vs Spent Bars */
+.flow-bars {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+  padding-top: $spacing-3;
+  border-top: 1px solid $border;
+}
+
+.flow-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.flow-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: $font-size-xs;
+  color: $text-secondary;
+
+  strong {
+    margin-left: auto;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+  }
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: $radius-full;
+}
+
+.income-dot,
+.income-fill {
+  background: $primary;
+}
+
+.spent-dot,
+.spent-fill {
+  background: $secondary;
+}
+
+.income-text {
+  color: $primary;
+}
+
+.expense-text {
+  color: $secondary;
+}
+
+.progress-track {
+  width: 100%;
+  height: 7px;
+  overflow: hidden;
+  border-radius: $radius-full;
+  background: $bg-surface;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width $transition-normal;
+}
+
+/* Sections */
+.overview-section {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+  padding: $spacing-4;
+  background: $bg-secondary;
+  border-radius: $radius-2xl;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-2;
+
+  h3 {
+    margin: 0;
+    font-size: $font-size-md;
+    font-weight: $font-weight-semibold;
+  }
+
+  p {
+    margin: 2px 0 0;
+    color: $text-secondary;
+    font-size: $font-size-xs;
+  }
+}
+
+.view-all {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid $border;
+  border-radius: $radius-full;
+  background: $bg-primary;
+  color: $text-primary;
+  cursor: pointer;
+
+  &:hover {
+    background: $bg-surface;
+  }
+}
+
+.item-list {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+}
+
+.overview-row {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-3;
+  border-radius: $radius-lg;
+  background: $bg-primary;
+}
+
+.item-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-md;
+  color: #FFFFFF;
+}
+
+.item-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  strong {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span,
+  small {
+    color: $text-secondary;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    color: $text-muted;
+  }
+}
+
+.item-amount {
+  flex-shrink: 0;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.empty-message,
+.state-message {
+  margin: 0;
+  padding: $spacing-6 $spacing-3;
+  color: $text-secondary;
+  text-align: center;
+  background: $bg-primary;
+  border-radius: $radius-lg;
+  font-size: $font-size-sm;
+
+  &.error {
+    color: $danger;
+  }
+}
+
+@media (max-width: $breakpoint-sm) {
+  .hero-savings {
+    font-size: $font-size-xl;
+  }
+
+  .item-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .item-amount {
+    font-size: $font-size-xs;
+  }
+}

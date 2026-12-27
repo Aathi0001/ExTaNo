@@ -1,0 +1,147 @@
+<div class="account-container">
+  @if (errorMessage) { <div class="message error">{{ errorMessage }}</div> }
+  @if (successMessage) { <div class="message success">{{ successMessage }}</div> }
+
+  <div class="account-tabs">
+    <button type="button" [class.active]="selectedTab === 'active'" (click)="selectedTab = 'active'">
+      Active <span>{{ activeCount }}</span>
+    </button>
+    <button type="button" [class.active]="selectedTab === 'inactive'" (click)="selectedTab = 'inactive'">
+      Inactive <span>{{ inactiveCount }}</span>
+    </button>
+  </div>
+
+  @if (loading) {
+    <div class="loading-state">Loading accounts...</div>
+  } @else {
+    <div class="account-list">
+      @if (filteredAccounts.length === 0) {
+        <div class="empty-state">
+          <h3>No {{ selectedTab }} accounts</h3>
+          <p>{{ selectedTab === 'active' ? 'Tap + Account to create one.' : 'There are no inactive accounts.' }}</p>
+        </div>
+      }
+
+      @for (account of filteredAccounts; track account.id) {
+        <button type="button" class="account-row" (click)="openAccountDetails(account)">
+          <div class="account-icon" [ngClass]="'icon-' + account.account_type">
+            <app-icon [name]="getAccountIcon(account.account_type)" [width]="20" [height]="20"></app-icon>
+          </div>
+          <div class="account-info">
+            <h3>{{ account.name }}</h3>
+            <p>{{ getAccountTypeLabel(account.account_type) }}</p>
+          </div>
+          <div class="account-amount">
+            <strong>{{ formatAmount(account.initial_amount, account.currency) }}</strong>
+          </div>
+          <span class="row-arrow">›</span>
+        </button>
+      }
+    </div>
+  }
+
+  <app-create-fab text="Account" label="Add account" (clicked)="openCreateForm()"></app-create-fab>
+
+  <!-- Account Details: Full Page on Mobile, Centered Modal on Desktop -->
+  @if (showDetails && selectedAccount) {
+    <div class="details-overlay" (click)="closeAccountDetails()">
+      <div class="details-panel" (click)="$event.stopPropagation()">
+        <div class="details-topbar">
+          <button type="button" class="details-back-btn" aria-label="Back" (click)="closeAccountDetails()">
+            <app-icon name="chevron-left" [width]="20" [height]="20"></app-icon>
+          </button>
+          <h2>Account Details</h2>
+          <button type="button" class="details-close-btn" aria-label="Close" (click)="closeAccountDetails()">&times;</button>
+        </div>
+
+        <div class="details-body">
+          <div class="details-heading">
+            <div class="account-icon" [ngClass]="'icon-' + selectedAccount.account_type">
+              <app-icon [name]="getAccountIcon(selectedAccount.account_type)" [width]="22" [height]="22"></app-icon>
+            </div>
+            <div>
+              <h3>{{ selectedAccount.name }}</h3>
+              <span class="status" [class.inactive]="!selectedAccount.is_active">
+                {{ selectedAccount.is_active ? 'Active' : 'Inactive' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="details-balance-card">
+            <span>Opening Amount</span>
+            <strong>{{ formatAmount(selectedAccount.initial_amount, selectedAccount.currency) }}</strong>
+          </div>
+
+          <div class="details-list">
+            <div class="detail-item"><span>Account Type</span><strong>{{ getAccountTypeLabel(selectedAccount.account_type) }}</strong></div>
+            <div class="detail-item"><span>Currency</span><strong>{{ selectedAccount.currency }}</strong></div>
+            <div class="detail-item"><span>Created On</span><strong>{{ selectedAccount.created_at | date:'dd MMM yyyy' }}</strong></div>
+            <div class="detail-item"><span>Last Updated</span><strong>{{ selectedAccount.updated_at | date:'dd MMM yyyy' }}</strong></div>
+            @if (selectedAccount.deactivated_at) {
+              <div class="detail-item is-full"><span>Deactivated On</span><strong>{{ selectedAccount.deactivated_at | date:'dd MMM yyyy' }}</strong></div>
+            }
+            <div class="detail-item is-full"><span>Description</span><strong>{{ selectedAccount.description || 'No description added' }}</strong></div>
+          </div>
+        </div>
+
+        <div class="details-actions">
+          <button type="button" class="edit-btn" (click)="editSelectedAccount()">Edit Account</button>
+          <button type="button" class="status-btn" [class.activate-btn]="!selectedAccount.is_active" (click)="toggleAccountStatus(selectedAccount)">
+            {{ selectedAccount.is_active ? 'Deactivate' : 'Reactivate' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <app-form-shell
+    [title]="isEditing ? 'Edit Account' : 'Create Account'"
+    [subtitle]="isEditing ? 'Update your account details.' : 'Add a new financial account.'"
+    [saveLabel]="isEditing ? 'Save Changes' : 'Create Account'"
+    [open]="showForm"
+    [saving]="saving"
+    [error]="formError"
+    (closed)="closeForm()"
+    (saved)="saveAccount()"
+  >
+    <div [formGroup]="form">
+      <div class="form-group">
+        <label for="accountName">Account Name</label>
+        <input id="accountName" type="text" formControlName="name" placeholder="e.g. Main Bank Account" maxlength="100">
+        @if (getError('name', 'Account Name')) { <small class="field-error">{{ getError('name', 'Account Name') }}</small> }
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="accountType">Account Type</label>
+          <select id="accountType" formControlName="account_type">
+            @for (type of accountTypes; track type.value) { <option [value]="type.value">{{ type.label }}</option> }
+          </select>
+          @if (getError('account_type', 'Account Type')) { <small class="field-error">{{ getError('account_type', 'Account Type') }}</small> }
+        </div>
+
+        <div class="form-group">
+          <label for="accountCurrency">Currency</label>
+          <select id="accountCurrency" formControlName="currency">
+            @for (curr of currencies; track curr.code) {
+              <option [value]="curr.code">{{ curr.label }}</option>
+            }
+          </select>
+          @if (getError('currency', 'Currency')) { <small class="field-error">{{ getError('currency', 'Currency') }}</small> }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="accountAmount">Opening Amount</label>
+        <input id="accountAmount" type="number" formControlName="initial_amount" step="0.01">
+        @if (getError('initial_amount', 'Opening Amount')) { <small class="field-error">{{ getError('initial_amount', 'Opening Amount') }}</small> }
+      </div>
+
+      <div class="form-group">
+        <label for="accountDescription">Description <span>(Optional)</span></label>
+        <textarea id="accountDescription" formControlName="description" rows="3" placeholder="Add a short description" maxlength="500"></textarea>
+        @if (getError('description', 'Description')) { <small class="field-error">{{ getError('description', 'Description') }}</small> }
+      </div>
+    </div>
+  </app-form-shell>
+</div>

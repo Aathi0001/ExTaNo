@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { ReactiveFormsModule, Validators } from '@angular/forms';
+import { createTransactionForm, getCurrentLocalDate, getFieldError, TransactionType } from '../../shared/form-rules';
 
 import { ExpenseService } from '../../../services/expense.service';
 import { Account } from '../../../models/account-ex.model';
@@ -9,21 +10,19 @@ import { PaymentMethod } from '../../../models/payment-method-ex.model';
 import { ExpenseTag } from '../../../models/tag-ex.model';
 import { TransactionCreate } from '../../../models/transaction-ex.model';
 
-import { FormShell } from '../../shared/form-shell/form-shell';
+import { FormShell } from '../../shared/form-shell';
 import { AppIconsComponent } from '../../shared/app-icons';
-
-type TransactionType = 'income' | 'expense';
 
 @Component({
   selector: 'app-create-transaction-ex',
   standalone: true,
-  imports: [CommonModule, FormsModule, FormShell, AppIconsComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormShell, AppIconsComponent],
   templateUrl: './create-transaction-ex.html',
   styleUrl: './create-transaction-ex.scss'
 })
 export class CreateTransactionEx implements OnInit, OnChanges {
   @Input() open = false;
-  @Input() transaction: TransactionCreate | null = null; // null = create, object = edit
+  @Input() transaction: (TransactionCreate & { id?: number; to_account_id?: number | null }) | null = null;
   @Output() closed = new EventEmitter<void>();
   @Output() saved = new EventEmitter<void>();
 
@@ -35,12 +34,22 @@ export class CreateTransactionEx implements OnInit, OnChanges {
   paymentMethods: PaymentMethod[] = [];
   expenseTags: ExpenseTag[] = [];
 
-  transactionForm: TransactionCreate = this.getEmptyTransactionForm();
+  form = createTransactionForm();
+  getError = (name: string, label: string) => getFieldError(this.form.get(name), label);
 
   constructor(private expenseService: ExpenseService, private cdr: ChangeDetectorRef) {}
 
   get isEdit(): boolean {
-    return this.transaction !== null;
+    return Boolean(this.transaction?.id);
+  }
+
+  get isTransfer(): boolean {
+    return this.form.controls.transaction_type.value === 'transfer';
+  }
+
+  get destinationAccounts(): Account[] {
+    const fromId = this.form.controls.account_id.value;
+    return this.accounts.filter(account => account.id !== fromId);
   }
 
   ngOnInit(): void {
@@ -50,40 +59,57 @@ export class CreateTransactionEx implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['open'] && this.open) {
       this.transactionError = '';
-      this.transactionForm = this.transaction ? { ...this.transaction } : this.getEmptyTransactionForm();
+      this.form.reset({
+        transaction_type: 'expense',
+        transaction_date: getCurrentLocalDate(),
+        status: 'completed',
+        tag_ids: [],
+        to_account_id: null
+      });
 
-      if (!this.isEdit && this.accounts.length === 1) {
-        this.transactionForm.account_id = this.accounts[0].id;
+      if (this.transaction) {
+        this.form.patchValue({
+          ...this.transaction,
+          to_account_id: this.transaction.to_account_id ?? null,
+          transaction_date: this.toLocalDateTimeInput(this.transaction.transaction_date),
+          tag_ids: this.transaction.tag_ids ?? []
+        });
+      } else if (this.accounts.length === 1) {
+        this.form.patchValue({ account_id: this.accounts[0].id });
       }
+
+      this.syncValidators();
     }
   }
 
-  getEmptyTransactionForm(): TransactionCreate {
-    return {
-      title: '',
-      transaction_type: 'expense',
-      amount: 0,
-      category_id: null,
-      account_id: 0,
-      payment_method_id: null,
-      tag_ids: [],
-      transaction_date: this.getCurrentLocalDate(),
-      description: null,
-      reference_number: null,
-      status: 'completed'
-    };
+  private syncValidators(): void {
+    const titleCtrl = this.form.controls.title;
+    const toAccCtrl = this.form.controls.to_account_id;
+
+    if (this.isTransfer) {
+      titleCtrl.clearValidators();
+      toAccCtrl.setValidators([Validators.required, Validators.min(1)]);
+    } else {
+      titleCtrl.setValidators([Validators.required, Validators.maxLength(200)]);
+      toAccCtrl.clearValidators();
+    }
+
+    titleCtrl.updateValueAndValidity({ emitEvent: false });
+    toAccCtrl.updateValueAndValidity({ emitEvent: false });
   }
 
-  getCurrentLocalDate(): string {
-    const now = new Date();
-    const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-    return localDate.toISOString().slice(0, 16);
+  private toLocalDateTimeInput(value?: string | null): string {
+    if (!value) return getCurrentLocalDate();
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value.slice(0, 16);
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 16);
   }
 
   loadTransactionOptions(): void {
     this.expenseService.getAccounts().subscribe({
       next: response => {
-        this.accounts = response.accounts.filter(account => account.is_active);
+        this.accounts = ((response as any).accounts ?? (response as any).items ?? []).filter((a: Account) => a.is_active);
         this.cdr.detectChanges();
       },
       error: () => {
@@ -118,36 +144,47 @@ export class CreateTransactionEx implements OnInit, OnChanges {
   }
 
   get filteredCategories(): Category[] {
-    return this.categories.filter(category => category.category_type === this.transactionForm.transaction_type);
+    const type = this.form.controls.transaction_type.value;
+    return this.categories.filter(category => category.category_type === type);
   }
 
   selectCategory(categoryId: number): void {
-    this.transactionForm.category_id = this.transactionForm.category_id === categoryId ? null : categoryId;
+    const current = this.form.controls.category_id.value;
+    this.form.patchValue({ category_id: current === categoryId ? null : categoryId });
   }
 
   onTransactionTypeChange(type: TransactionType): void {
-    this.transactionForm.transaction_type = type;
-    this.transactionForm.category_id = null;
+    this.form.patchValue({
+      transaction_type: type,
+      category_id: null,
+      to_account_id: type === 'transfer' ? this.form.controls.to_account_id.value : null
+    });
+    this.syncValidators();
   }
 
   get filteredPaymentMethods(): PaymentMethod[] {
-    return this.paymentMethods.filter(
-      method => method.account_id === null || method.account_id === this.transactionForm.account_id
-    );
+    const accountId = this.form.controls.account_id.value;
+    return this.paymentMethods.filter(method => method.account_id === null || method.account_id === accountId);
   }
 
   onAccountChange(): void {
-    const selectedMethod = this.paymentMethods.find(method => method.id === this.transactionForm.payment_method_id);
-    if (selectedMethod && selectedMethod.account_id !== null && selectedMethod.account_id !== this.transactionForm.account_id) {
-      this.transactionForm.payment_method_id = null;
+    const accountId = this.form.controls.account_id.value;
+
+    if (this.isTransfer && this.form.controls.to_account_id.value === accountId) {
+      this.form.patchValue({ to_account_id: null });
+    }
+
+    const methodId = this.form.controls.payment_method_id.value;
+    const selectedMethod = this.paymentMethods.find(method => method.id === methodId);
+    if (selectedMethod && selectedMethod.account_id !== null && selectedMethod.account_id !== accountId) {
+      this.form.patchValue({ payment_method_id: null });
     }
   }
 
   toggleTag(tagId: number): void {
-    const selected = this.transactionForm.tag_ids;
-    this.transactionForm.tag_ids = selected.includes(tagId)
-      ? selected.filter(id => id !== tagId)
-      : [...selected, tagId];
+    const selected = this.form.controls.tag_ids.value ?? [];
+    const next = selected.includes(tagId) ? selected.filter(id => id !== tagId) : [...selected, tagId];
+    this.form.patchValue({ tag_ids: next });
   }
 
   close(): void {
@@ -159,42 +196,48 @@ export class CreateTransactionEx implements OnInit, OnChanges {
   saveTransaction(): void {
     this.transactionError = '';
 
-    if (!this.transactionForm.title.trim()) {
-      this.transactionError = 'Please enter a transaction title.';
-      return;
-    }
-    if (this.transactionForm.amount <= 0) {
-      this.transactionError = 'Please enter a valid amount.';
-      return;
-    }
-    if (!this.transactionForm.account_id) {
-      this.transactionError = 'Please select an account.';
-      return;
-    }
-    if (!this.transactionForm.transaction_date) {
-      this.transactionError = 'Please select a transaction date.';
+    if (this.isTransfer && this.accounts.length < 2) {
+      this.transactionError = 'Add at least 2 active accounts to make a transfer.';
       return;
     }
 
-    const data: TransactionCreate = {
-      ...this.transactionForm,
-      title: this.transactionForm.title.trim(),
-      description: this.transactionForm.description?.trim() || null,
-      reference_number: this.transactionForm.reference_number?.trim() || null
-    };
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const raw = this.form.getRawValue();
+    const fromName = this.accounts.find(a => a.id === raw.account_id)?.name ?? 'Account';
+    const toName = this.accounts.find(a => a.id === raw.to_account_id)?.name ?? 'Account';
+
+    const data: TransactionCreate & { to_account_id?: number | null } = {
+      ...raw,
+      title: this.isTransfer ? `${fromName} → ${toName}` : raw.title.trim(),
+      category_id: this.isTransfer ? null : raw.category_id,
+      payment_method_id: this.isTransfer ? null : raw.payment_method_id,
+      tag_ids: this.isTransfer ? [] : (raw.tag_ids ?? []),
+      to_account_id: this.isTransfer ? raw.to_account_id : null,
+      description: raw.description?.trim() || null,
+      reference_number: raw.reference_number?.trim() || null,
+      transaction_date: raw.transaction_date ? new Date(raw.transaction_date).toISOString() : new Date().toISOString()
+    } as TransactionCreate & { to_account_id?: number | null };
 
     this.savingTransaction = true;
 
-    this.expenseService.createTransaction(data).subscribe({
+    const request = this.isEdit && this.transaction?.id
+      ? this.expenseService.updateTransaction(this.transaction.id, data)
+      : this.expenseService.createTransaction(data);
+
+    request.subscribe({
       next: () => {
         this.savingTransaction = false;
-        this.transactionForm = this.getEmptyTransactionForm();
+        this.form.reset();
         this.saved.emit();
         this.cdr.detectChanges();
       },
       error: error => {
         this.savingTransaction = false;
-        this.transactionError = error.error?.detail || 'Unable to create transaction. Please try again.';
+        this.transactionError = error.error?.detail || `Unable to ${this.isEdit ? 'update' : 'create'} transaction. Please try again.`;
         this.cdr.detectChanges();
       }
     });

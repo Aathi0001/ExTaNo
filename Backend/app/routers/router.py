@@ -8,12 +8,23 @@ from app.schemas.auth import CheckUsernameRequest, CheckUsernameResponse, Regist
 from app.services.registration import check_username, register_user
 from app.services.login import login_user
 
+
+from app.schemas.expense import AccountCreate, AccountUpdate, AccountStatusUpdate, AccountResponse, AccountListResponse
+from app.services.expense.account_ex import get_accounts, get_account, create_account, update_account, update_account_status
+
+
+from app.schemas.expense import CategoryCreate, CategoryUpdate, CategoryStatusUpdate, CategoryResponse, CategoryListResponse
+from app.services.expense.category_ex import get_categories, get_category, create_category, update_category, update_category_status
+
+
+
+
+
 from app.models.core import User
 from app.services.dashboard import get_dashboard
 from app.schemas.dashboard import DashboardResponse
 
-from app.schemas.account_ex import AccountCreate, AccountUpdate, AccountStatusUpdate, AccountResponse, AccountListResponse
-from app.services.account_ex import get_accounts, get_account, create_account, update_account, update_account_status
+
 
 from app.schemas.budget_limit_ex import BudgetCreate, BudgetUpdate, BudgetStatusUpdate, BudgetResponse, BudgetListResponse
 from app.services.budget_limit_ex import get_budgets, get_budget, create_budget, update_budget, update_budget_status
@@ -39,9 +50,50 @@ from app.services.expense_overview import get_expense_overview
 from app.schemas.expense_transaction import TransactionSummaryResponse, TransactionListResponse, TransactionCreateRequest, TransactionUpdateRequest, TransactionItemResponse
 from app.services.expense_transaction import get_transaction_summary, get_transactions, create_transaction, update_transaction, delete_transaction
 
+from app.services.recurring_scheduler_ex import sync_due_recurring_transactions
 
 from app.utils.dependencies import get_current_user
 
+
+
+from app.schemas.notes_recent import (
+    NoteCreate,
+    NoteDetailOut,
+    NoteListResponse,
+    NoteUpdate,
+)
+from app.services.notes_recent import (
+    create_note,
+    delete_note,
+    get_note_detail,
+    list_recent_notes,
+    update_note,
+)
+
+
+
+from app.schemas.notes_collection import (
+    CollectionSummaryOut,
+    NoteFolderCreate,
+    NoteFolderOut,
+    NoteFolderUpdate,
+)
+from app.services.notes_collection import (
+    create_folder,
+    delete_folder,
+    get_collection_summary,
+    list_folders,
+    update_folder,
+)
+
+from app.schemas.tags_no import NoteTagCreate, NoteTagResponse, NoteTagUpdate
+from app.services.tags_no import (
+    create_note_tag,
+    delete_note_tag,
+    get_note_tag,
+    get_note_tags,
+    update_note_tag,
+)
 
 
 router = APIRouter()
@@ -56,6 +108,10 @@ recurring_transaction_router = APIRouter(prefix="/api/expenses/recurring-transac
 expense_tag_router = APIRouter(prefix="/api/expenses/tags", tags=["Expense Tags"])
 expense_overview_router = APIRouter(prefix="/api/expenses/overview", tags=["Expense Overview"])
 transaction_router = APIRouter(prefix="/api/expenses/transactions", tags=["Transactions"])
+
+notes_recent_router = APIRouter(prefix="/api/notes", tags=["Notes - Recent"])
+notes_collection_router = APIRouter(prefix="/api/notes/collections", tags=["Notes - Collections"])
+note_tag_router = APIRouter(prefix="/api/notes/tags", tags=["Notes - Tags"])
 
 
 # AUTHENTICATION
@@ -79,6 +135,7 @@ def login_endpoint(data: LoginRequest, db: Session = Depends(get_db)):
 
 @dashboard_router.get("/", response_model=DashboardResponse)
 def dashboard_endpoint(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    sync_due_recurring_transactions(db, current_user.id)
     return get_dashboard(current_user.id, db)
 
 # ACCOUNTS
@@ -122,6 +179,55 @@ def change_account_status(account_id: int, data: AccountStatusUpdate, db: Sessio
 
     return update_account_status(db, account, data.is_active)
 
+#==========================================================================
+
+# CATEGORY
+
+@category_router.get("/", response_model=CategoryListResponse)
+def read_categories(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return get_categories(db, current_user.id)
+
+
+@category_router.get("/{category_id}", response_model=CategoryResponse)
+def read_category(category_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    category = get_category(db, current_user.id, category_id)
+    if not category:
+        raise HTTPException(status_code=404, detail="Category not found")
+    return category
+
+
+@category_router.post("/", response_model=CategoryResponse, status_code=201)
+def add_category(data: CategoryCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    try:
+        return create_category(db, current_user.id, data)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
+@category_router.put("/{category_id}", response_model=CategoryResponse)
+def edit_category(category_id: int, data: CategoryUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    category = get_category(db, current_user.id, category_id)
+    if not category:
+        raise HTTPException(status_code=404, detail="Category not found")
+
+    try:
+        result = update_category(db, category, data)
+        if result is None:
+            raise HTTPException(status_code=400, detail="No category details provided")
+        return result
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
+@category_router.patch("/{category_id}/status", response_model=CategoryResponse)
+def change_category_status(category_id: int, data: CategoryStatusUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    category = get_category(db, current_user.id, category_id)
+    if not category:
+        raise HTTPException(status_code=404, detail="Category not found")
+    return update_category_status(db, category, data.is_active)
+
+
+#======================================================================================
 
 #BUDGET LIMIT
 
@@ -170,49 +276,10 @@ def change_budget_status(budget_id: int, data: BudgetStatusUpdate, db: Session =
     return update_budget_status(db, budget, data.is_active)
 
 
-#Category
+@budget_router.delete("/{budget_id}", status_code=204)
+def remove_budget(budget_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    ...
 
-@category_router.get("/", response_model=list[CategoryResponse])
-def read_categories(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    return get_categories(db, current_user.id)
-
-@category_router.get("/colors", response_model=list[ColorPaletteResponse])
-def read_category_colors(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    return get_category_colors(db)
-
-@category_router.get("/{category_id}", response_model=CategoryResponse)
-def read_category(category_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    category = get_category(db, current_user.id, category_id)
-    if not category:
-        raise HTTPException(status_code=404, detail="Category not found")
-    return category
-
-@category_router.post("/", response_model=CategoryResponse, status_code=201)
-def add_category(data: CategoryCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    try:
-        return create_category(db, current_user.id, data)
-    except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
-
-@category_router.put("/{category_id}", response_model=CategoryResponse)
-def edit_category(category_id: int, data: CategoryUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    category = db.query(Category).filter(Category.id == category_id, Category.user_id == current_user.id).first()
-    if not category:
-        raise HTTPException(status_code=404, detail="Category not found")
-    try:
-        result = update_category(db, category, data)
-        if result is None:
-            raise HTTPException(status_code=400, detail="No category details provided")
-        return result
-    except ValueError as error:
-        raise HTTPException(status_code=400, detail=str(error))
-
-@category_router.patch("/{category_id}/status", response_model=CategoryResponse)
-def change_category_status(category_id: int, data: CategoryStatusUpdate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    category = db.query(Category).filter(Category.id == category_id, Category.user_id == current_user.id).first()
-    if not category:
-        raise HTTPException(status_code=404, detail="Category not found")
-    return update_category_status(db, category, data.is_active)
 
 # PAYMENT METHODS
 
@@ -349,44 +416,285 @@ def remove_expense_tag(tag_id: int, db: Session = Depends(get_db), current_user:
         raise HTTPException(status_code=404, detail="Tag not found")
     delete_expense_tag(db, tag)
 
-
 # EXPENSE OVERVIEW
 @expense_overview_router.get("/", response_model=ExpenseOverviewResponse)
-def read_expense_overview(month: int = Query(..., ge=1, le=12), year: int = Query(..., ge=2000, le=2100), db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def read_expense_overview(
+    month: int = Query(..., ge=1, le=12),
+    year: int = Query(..., ge=2000, le=2100),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
     today = date.today()
-    if (year, month) > (today.year, today.month): raise HTTPException(status_code=400, detail="Future months are not allowed")
+    if (year, month) > (today.year, today.month):
+        raise HTTPException(status_code=400, detail="Future months are not allowed")
+    sync_due_recurring_transactions(db, current_user.id)
     return get_expense_overview(db, current_user.id, month, year)
 
-#EXPENSE TRANSACTION
 
+# EXPENSE TRANSACTION
 @transaction_router.get("/summary/", response_model=TransactionSummaryResponse)
-def read_transaction_summary(month: int = Query(..., ge=1, le=12), year: int = Query(..., ge=2000, le=2100), db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def read_transaction_summary(
+    month: int = Query(..., ge=1, le=12),
+    year: int = Query(..., ge=2000, le=2100),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
     today = date.today()
-    if (year, month) > (today.year, today.month): raise HTTPException(status_code=400, detail="Future months are not allowed")
+    if (year, month) > (today.year, today.month):
+        raise HTTPException(status_code=400, detail="Future months are not allowed")
+    sync_due_recurring_transactions(db, current_user.id)
     return get_transaction_summary(db, current_user.id, month, year)
 
 
 @transaction_router.get("/", response_model=TransactionListResponse)
-def read_transactions(month: int = Query(..., ge=1, le=12), year: int = Query(..., ge=2000, le=2100), skip: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=50), db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def read_transactions(
+    month: int = Query(..., ge=1, le=12),
+    year: int = Query(..., ge=2000, le=2100),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=50),
+    transaction_type: str | None = Query(None),
+    account_id: int | None = Query(None),
+    account_type: str | None = Query(None),
+    category_id: int | None = Query(None),
+    payment_method_id: int | None = Query(None),
+    tag_id: int | None = Query(None),
+    source: str | None = Query(None),
+    status: str | None = Query(None),
+    search: str | None = Query(None),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
     today = date.today()
-    if (year, month) > (today.year, today.month): raise HTTPException(status_code=400, detail="Future months are not allowed")
-    return get_transactions(db, current_user.id, month, year, skip, limit)
+    if (year, month) > (today.year, today.month):
+        raise HTTPException(status_code=400, detail="Future months are not allowed")
+    sync_due_recurring_transactions(db, current_user.id)
+    return get_transactions(
+        db, current_user.id, month, year, skip, limit,
+        transaction_type=transaction_type,
+        account_id=account_id,
+        account_type=account_type,
+        category_id=category_id,
+        payment_method_id=payment_method_id,
+        tag_id=tag_id,
+        source=source,
+        status=status,
+        search=search
+    )
+
+
+@transaction_router.put("/{transaction_id}/", response_model=TransactionItemResponse)
+def edit_transaction(
+    transaction_id: int,
+    data: TransactionUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    try:
+        return update_transaction(db, current_user.id, transaction_id, data)
+    except ValueError as error:
+        status_code = 404 if str(error) == "Transaction not found" else 400
+        raise HTTPException(status_code=status_code, detail=str(error))
 
 @transaction_router.post("/", response_model=TransactionItemResponse, status_code=201)
-def add_transaction(data: TransactionCreateRequest, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+def add_transaction(
+    data: TransactionCreateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
     try:
         return create_transaction(db, current_user.id, data)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
 
-@transaction_router.put("/{transaction_id}/", response_model=TransactionItemResponse)
-def edit_transaction(transaction_id: int, data: TransactionUpdateRequest, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    return update_transaction(db, current_user.id, transaction_id, data)
-
 @transaction_router.delete("/{transaction_id}/")
-def remove_transaction(transaction_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    delete_transaction(db, current_user.id, transaction_id)
-    return {"message": "Transaction deleted successfully"}
+def remove_transaction(
+    transaction_id: int,
+    is_transfer: bool = Query(False),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    try:
+        delete_transaction(db, current_user.id, transaction_id, is_transfer=is_transfer)
+        return {"message": "Deleted successfully"}
+    except ValueError as error:
+        raise HTTPException(status_code=404, detail=str(error))
+
+
+#Notes
+
+# NOTES - RECENT
+
+@notes_recent_router.get("/recent", response_model=NoteListResponse)
+def read_recent_notes(
+    q: str | None = Query(None),
+    collection_filter: str | None = Query(None, alias="filter"),
+    folder_id: int | None = Query(None),
+    tag_id: int | None = Query(None),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return list_recent_notes(
+        db=db,
+        user_id=current_user.id,
+        q=q,
+        collection_filter=collection_filter,
+        folder_id=folder_id,
+        tag_id=tag_id,
+        skip=skip,
+        limit=limit,
+    )
+
+
+@notes_recent_router.get("/{note_id}", response_model=NoteDetailOut)
+def read_note_detail(
+    note_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return get_note_detail(db, current_user.id, note_id)
+
+
+@notes_recent_router.post("/", response_model=NoteDetailOut, status_code=201)
+def add_note(
+    data: NoteCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return create_note(db, current_user.id, data)
+
+
+@notes_recent_router.put("/{note_id}", response_model=NoteDetailOut)
+def edit_note(
+    note_id: int,
+    data: NoteUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return update_note(db, current_user.id, note_id, data)
+
+
+@notes_recent_router.delete("/{note_id}")
+def remove_note(
+    note_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return delete_note(db, current_user.id, note_id)
+
+
+#Notes Collection
+
+# NOTES - COLLECTIONS
+
+@notes_collection_router.get("/summary", response_model=CollectionSummaryOut)
+def read_notes_collection_summary(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return get_collection_summary(db, current_user.id)
+
+
+@notes_collection_router.get("/folders", response_model=list[NoteFolderOut])
+def read_note_folders(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return list_folders(db, current_user.id)
+
+
+@notes_collection_router.post("/folders", response_model=NoteFolderOut, status_code=201)
+def add_note_folder(
+    data: NoteFolderCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return create_folder(db, current_user.id, data)
+
+
+@notes_collection_router.put("/folders/{folder_id}", response_model=NoteFolderOut)
+def edit_note_folder(
+    folder_id: int,
+    data: NoteFolderUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return update_folder(db, current_user.id, folder_id, data)
+
+
+@notes_collection_router.delete("/folders/{folder_id}")
+def remove_note_folder(
+    folder_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return delete_folder(db, current_user.id, folder_id)
+
+
+# NOTES - TAGS
+
+@note_tag_router.get("/", response_model=list[NoteTagResponse])
+def read_note_tags(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return get_note_tags(db, current_user.id)
+
+
+@note_tag_router.get("/{tag_id}", response_model=NoteTagResponse)
+def read_note_tag(
+    tag_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    tag = get_note_tag(db, current_user.id, tag_id)
+    if not tag:
+        raise HTTPException(status_code=404, detail="Tag not found")
+    return tag
+
+
+@note_tag_router.post("/", response_model=NoteTagResponse, status_code=201)
+def add_note_tag(
+    data: NoteTagCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    try:
+        return create_note_tag(db, current_user.id, data)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
+@note_tag_router.put("/{tag_id}", response_model=NoteTagResponse)
+def edit_note_tag(
+    tag_id: int,
+    data: NoteTagUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    tag = get_note_tag(db, current_user.id, tag_id)
+    if not tag:
+        raise HTTPException(status_code=404, detail="Tag not found")
+    try:
+        result = update_note_tag(db, tag, data)
+        if result is None:
+            raise HTTPException(status_code=400, detail="No tag details provided")
+        return result
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
+@note_tag_router.delete("/{tag_id}", status_code=204)
+def remove_note_tag(
+    tag_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    tag = get_note_tag(db, current_user.id, tag_id)
+    if not tag:
+        raise HTTPException(status_code=404, detail="Tag not found")
+    delete_note_tag(db, tag)
 
 
 # REGISTER ALL ROUTERS
@@ -401,3 +709,6 @@ router.include_router(recurring_transaction_router)
 router.include_router(expense_tag_router)
 router.include_router(expense_overview_router)
 router.include_router(transaction_router)
+router.include_router(notes_recent_router)
+router.include_router(notes_collection_router)
+router.include_router(note_tag_router)

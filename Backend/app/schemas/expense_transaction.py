@@ -1,6 +1,11 @@
-
 from datetime import datetime
 from pydantic import BaseModel, Field
+
+
+class TransactionTagResponse(BaseModel):
+    id: int
+    name: str
+    color: str | None = None
 
 
 class TransactionSummaryResponse(BaseModel):
@@ -14,16 +19,24 @@ class TransactionSummaryResponse(BaseModel):
 class TransactionItemResponse(BaseModel):
     id: int
     title: str
-    transaction_type: str
+    transaction_type: str  # "income" | "expense" | "transfer"
     amount: float
-    category_name: str | None
-    category_icon: str | None
-    category_color: str | None
+    category_id: int | None = None
+    category_name: str | None = None
+    category_icon: str | None = None
+    category_color: str | None = None
+    account_id: int
     account_name: str
-    payment_method_name: str | None
+    account_type: str
+    to_account_id: int | None = None
+    to_account_name: str | None = None
+    payment_method_id: int | None = None
+    payment_method_name: str | None = None
+    recurring_transaction_id: int | None = None
+    tags: list[TransactionTagResponse] = Field(default_factory=list)
     transaction_date: datetime
-    description: str | None
-    reference_number: str | None
+    description: str | None = None
+    reference_number: str | None = None
     status: str
 
 
@@ -37,12 +50,12 @@ class TransactionListResponse(BaseModel):
 
 class TransactionCreateRequest(BaseModel):
     title: str = Field(..., min_length=1, max_length=150)
-    transaction_type: str
+    transaction_type: str  # "income" | "expense" | "transfer"
     amount: float = Field(..., gt=0)
     category_id: int | None = None
     account_id: int
+    to_account_id: int | None = None  # required when transaction_type == "transfer"
     payment_method_id: int | None = None
-    tag_ids: list[int] = Field(default_factory=list)
     transaction_date: datetime
     description: str | None = None
     reference_number: str | None = None
@@ -56,6 +69,7 @@ class TransactionUpdateRequest(BaseModel):
     amount: float | None = Field(None, gt=0)
     category_id: int | None = None
     account_id: int | None = None
+    to_account_id: int | None = None
     payment_method_id: int | None = None
     transaction_date: datetime | None = None
     description: str | None = None

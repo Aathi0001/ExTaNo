@@ -5,6 +5,23 @@ from sqlalchemy.orm import Session
 from app.models.expense import Account
 from app.schemas.account_ex import AccountCreate, AccountUpdate
 
+ACCOUNT_TYPES = [
+    {"label": "Cash", "value": "cash", "icon": "banknote"},
+    {"label": "Bank Account", "value": "bank", "icon": "landmark"},
+    {"label": "Credit Card", "value": "credit_card", "icon": "credit-card"},
+    {"label": "Debit Card", "value": "debit_card", "icon": "credit-card"},
+    {"label": "Wallet", "value": "wallet", "icon": "wallet"},
+    {"label": "Investment", "value": "investment", "icon": "trending-up"},
+    {"label": "Other", "value": "other", "icon": "circle-dot"},
+]
+
+CURRENCIES = [
+    {"code": "INR", "symbol": "₹", "label": "INR (₹)"},
+    {"code": "USD", "symbol": "$", "label": "USD ($)"},
+    {"code": "EUR", "symbol": "€", "label": "EUR (€)"},
+    {"code": "GBP", "symbol": "£", "label": "GBP (£)"},
+]
+
 
 def get_accounts(db: Session, user_id: int):
     accounts = db.query(Account).filter(Account.user_id == user_id).order_by(Account.created_at.desc()).all()
@@ -12,8 +29,13 @@ def get_accounts(db: Session, user_id: int):
     active_count = sum(1 for account in accounts if account.is_active)
     inactive_count = len(accounts) - active_count
 
-    return {"active_count": active_count, "inactive_count": inactive_count, "accounts": accounts}
-
+    return {
+        "active_count": active_count,
+        "inactive_count": inactive_count,
+        "accounts": accounts,
+        "account_types": ACCOUNT_TYPES,
+        "currencies": CURRENCIES,
+    }
 
 def get_account(db: Session, user_id: int, account_id: int):
     return db.query(Account).filter(Account.id == account_id, Account.user_id == user_id).first()

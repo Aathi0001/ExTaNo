@@ -1,0 +1,218 @@
+@use '../../../../_variable' as *;
+
+.recent-no-container {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+  padding-bottom: 84px;
+}
+
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+}
+
+.notes-masonry {
+  column-count: 2;
+  column-gap: $spacing-3;
+}
+
+.note-card {
+  position: relative;
+  break-inside: avoid;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  margin-bottom: $spacing-3;
+  padding: $spacing-3;
+  border-radius: $radius-xl;
+  color: #161616;
+  cursor: pointer;
+  transition: transform $transition-fast, box-shadow $transition-fast;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  }
+}
+
+.note-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pin-badge {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-full;
+  background: rgba(255, 255, 255, 0.85);
+  color: #161616;
+}
+
+.menu-wrap {
+  position: relative;
+}
+
+.more-btn {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: $radius-full;
+  background: rgba(255, 255, 255, 0.85);
+  color: #161616;
+  cursor: pointer;
+}
+
+.card-menu {
+  position: absolute;
+  top: 32px;
+  right: 0;
+  z-index: 30;
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  background: #1f1f1f;
+  border-radius: $radius-lg;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+
+  button {
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: $radius-md;
+    background: transparent;
+    color: #f4f4f4;
+    font-family: $font-primary;
+    font-size: $font-size-xs;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    &.danger {
+      color: #ff7b7b;
+    }
+  }
+}
+
+.note-thumb {
+  width: 100%;
+  overflow: hidden;
+  border-radius: $radius-lg;
+
+  img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+  }
+}
+
+.note-title {
+  margin: 0;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  line-height: 1.3;
+  color: #161616;
+}
+
+.note-preview {
+  margin: 0;
+  font-size: $font-size-xs;
+  line-height: 1.45;
+  color: #3a3a3a;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.locked-overlay {
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: $radius-lg;
+  background: rgba(0, 0, 0, 0.72);
+  color: #ffffff;
+  font-size: $font-size-xs;
+  font-weight: $font-weight-medium;
+  backdrop-filter: blur(6px);
+}
+
+.note-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-2;
+  margin-top: 2px;
+}
+
+.note-time {
+  font-size: 11px;
+  color: rgba(22, 22, 22, 0.55);
+}
+
+.note-tag-pill {
+  padding: 2px 8px;
+  border-radius: $radius-full;
+  background: rgba(0, 0, 0, 0.08);
+  color: #262626;
+  font-size: 10px;
+  font-weight: $font-weight-medium;
+}
+
+.state-box {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-2;
+  color: $text-muted;
+  text-align: center;
+
+  p {
+    margin: 0;
+    font-size: $font-size-sm;
+    color: $text-secondary;
+  }
+
+  span {
+    font-size: $font-size-xs;
+  }
+}
+
+.load-more-btn {
+  align-self: center;
+  padding: $spacing-2 $spacing-5;
+  border: none;
+  border-radius: $radius-full;
+  background: $bg-surface;
+  color: $text-primary;
+  font-family: $font-primary;
+  font-size: $font-size-xs;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: $bg-card;
+  }
+}
+
+@media (min-width: $breakpoint-md) {
+  .notes-masonry {
+    column-count: 3;
+    column-gap: $spacing-4;
+  }
+}

@@ -2,6 +2,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+
 
 import { Account, AccountForm, AccountStatusUpdate, AccountListResponse } from '../models/account-ex.model';
 
@@ -23,7 +25,7 @@ import { TransactionSummary, TransactionItem, TransactionListResponse, Transacti
   providedIn: 'root'
 })
 export class ExpenseService {
-  private apiUrl = 'http://127.0.0.1:8000/api/expenses';
+  private readonly apiUrl = `${environment.apiUrl}/expenses`;
 
   constructor(private http: HttpClient) {}
 
@@ -192,10 +194,10 @@ updateTransaction(transactionId: number, data: TransactionUpdate): Observable<Tr
   return this.http.put<TransactionItem>(`${this.apiUrl}/transactions/${transactionId}/`, data);
 }
 
-deleteTransaction(transactionId: number): Observable<{ message: string }> {
-  return this.http.delete<{ message: string }>(`${this.apiUrl}/transactions/${transactionId}/`);
+deleteTransaction(transactionId: number, isTransfer = false): Observable<{ message: string }> {
+  return this.http.delete<{ message: string }>(
+    `${this.apiUrl}/expenses/transactions/${transactionId}/?is_transfer=${isTransfer}`
+  );
 }
-
-
 }
 

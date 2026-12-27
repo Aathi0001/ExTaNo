@@ -1,3 +1,4 @@
+export type TransactionType = 'income' | 'expense' | 'transfer';
 
 export interface TransactionSummary {
   month: number;
@@ -10,7 +11,9 @@ export interface TransactionSummary {
 export interface TransactionItem {
   id: number;
   title: string;
-  transaction_type: 'income' | 'expense';
+  transaction_type: TransactionType;
+  to_account_id?: number | null;
+  to_account_name?: string | null;
   amount: number;
   category_name: string | null;
   category_icon: string | null;
@@ -34,7 +37,8 @@ export interface TransactionListResponse {
 
 export interface TransactionCreate {
   title: string;
-  transaction_type: 'income' | 'expense';
+  transaction_type: TransactionType;
+  to_account_id?: number | null;
   amount: number;
   category_id: number | null;
   account_id: number;
@@ -48,10 +52,11 @@ export interface TransactionCreate {
 
 export interface TransactionUpdate {
   title?: string;
-  transaction_type?: 'income' | 'expense';
+  transaction_type?: TransactionType;
+  account_id?: number;
+  to_account_id?: number | null;
   amount?: number;
   category_id?: number | null;
-  account_id?: number;
   payment_method_id?: number | null;
   tag_ids?: number[];
   transaction_date?: string;

@@ -1,0 +1,634 @@
+@use '../../../../_variable' as *;
+
+.budget-container {
+  width: 100%;
+  padding-bottom: 96px;
+  background: transparent;
+  color: $text-primary;
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-3 $spacing-4;
+  margin-bottom: $spacing-3;
+  border-radius: $radius-md;
+  font-size: $font-size-sm;
+
+  button {
+    min-height: unset;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+  }
+
+  &.error { color: $danger; background: rgba($danger, 0.12); }
+  &.success { color: $success; background: rgba($success, 0.12); }
+}
+
+.accent-primary { color: $primary; }
+.accent-secondary { color: $secondary; }
+
+/* Summary Allocation Bar */
+.summary-bar-card {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+  padding: $spacing-4;
+  margin-bottom: $spacing-4;
+  border: 1px solid $border;
+  border-radius: $radius-xl;
+  background: $bg-primary;
+}
+
+.summary-bar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: $spacing-2;
+
+  span {
+    display: block;
+    color: $text-secondary;
+    font-size: $font-size-xs;
+  }
+
+  strong {
+    display: block;
+    margin-top: 2px;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+  }
+}
+
+.summary-percent {
+  padding: 4px 10px;
+  border-radius: $radius-full;
+  background: $tint-primary;
+  color: $primary !important;
+  font-size: 11px !important;
+  font-weight: $font-weight-medium;
+  white-space: nowrap;
+}
+
+.summary-bar-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: $spacing-2;
+  font-size: $font-size-xs;
+  color: $text-secondary;
+
+  strong {
+    margin-left: 4px;
+    font-weight: $font-weight-semibold;
+  }
+}
+
+/* Segmented Pill Toggle */
+.budget-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-1;
+  padding: 4px;
+  margin-bottom: $spacing-4;
+  border: 1px solid $border;
+  border-radius: $radius-full;
+  background: $bg-primary;
+
+  button {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: none;
+    border-radius: $radius-full;
+    background: transparent;
+    color: $text-secondary;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    cursor: pointer;
+
+    span { font-size: $font-size-xs; opacity: 0.75; }
+
+    &.active {
+      color: $text-inverse;
+      background: $primary;
+    }
+  }
+}
+
+/* Budget List Rows with Multi-Segment Bars */
+.budget-list {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+}
+
+.budget-row {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+  padding: $spacing-4;
+  border: 1px solid transparent;
+  border-radius: $radius-lg;
+  background: $bg-primary;
+  color: $text-primary;
+  text-align: left;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  &:hover {
+    background: $bg-card;
+    border-color: $border-light;
+  }
+}
+
+.budget-row-top {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+}
+
+.budget-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-md;
+  background: $tint-primary;
+  color: $primary;
+}
+
+.budget-info {
+  flex: 1;
+  min-width: 0;
+
+  h3 {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+  }
+
+  p {
+    margin: 2px 0 0;
+    color: $text-secondary;
+    font-size: $font-size-xs;
+  }
+}
+
+.budget-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+
+  strong { font-size: $font-size-base; font-weight: $font-weight-semibold; }
+  span { color: $text-muted; font-size: 10px; }
+}
+
+.segmented-bar {
+  display: flex;
+  width: 100%;
+  height: 8px;
+  gap: 2px;
+  overflow: hidden;
+  border-radius: $radius-full;
+  background: $bg-surface;
+}
+
+.bar-segment {
+  height: 100%;
+  min-width: 3px;
+  transition: width $transition-normal;
+}
+
+.budget-row-footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: $font-size-xs;
+  color: $text-secondary;
+
+  .remaining-text { color: $primary; font-weight: $font-weight-medium; }
+}
+
+.loading-state,
+.empty-state {
+  padding: $spacing-8 $spacing-3;
+  text-align: center;
+  color: $text-secondary;
+  border-radius: $radius-lg;
+  background: $bg-primary;
+
+  h3 { margin: 0 0 $spacing-1; color: $text-primary; font-size: $font-size-base; }
+  p { margin: 0; font-size: $font-size-sm; }
+}
+
+/* Details Overlay (Mobile card / Desktop centered modal) */
+.details-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: $z-index-overlay;
+  display: flex;
+  background: $bg-primary;
+  border-radius: $radius-2xl;
+  overflow: hidden;
+}
+
+.details-panel {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: $bg-primary;
+  overflow: hidden;
+}
+
+.details-topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-4 $spacing-5;
+  border-bottom: 1px solid $border;
+
+  h2 {
+    flex: 1;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: $font-size-lg;
+  }
+}
+
+.details-back-btn,
+.details-close-btn {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: $radius-lg;
+  background: $bg-card;
+  color: $text-primary;
+  font-size: 22px;
+  cursor: pointer;
+
+  &:hover { background: $bg-surface; }
+}
+
+.details-close-btn {
+  display: none;
+  border-radius: $radius-full;
+}
+
+.details-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: $spacing-4 $spacing-5;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+}
+
+/* Donut Chart Card */
+.donut-card {
+  display: flex;
+  align-items: center;
+  gap: $spacing-5;
+  padding: $spacing-4;
+  border: 1px solid $border;
+  border-radius: $radius-xl;
+  background: $bg-secondary;
+}
+
+.donut-ring {
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-full;
+}
+
+.donut-hole {
+  width: 82px;
+  height: 82px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius-full;
+  background: $bg-secondary;
+
+  strong { font-size: $font-size-lg; font-weight: $font-weight-bold; }
+  span { font-size: 10px; color: $text-secondary; }
+}
+
+.donut-stats {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: $spacing-2;
+  }
+
+  span { font-size: $font-size-xs; color: $text-secondary; }
+  strong { font-size: $font-size-sm; font-weight: $font-weight-semibold; }
+}
+
+/* Breakdown Section */
+.detail-section {
+  padding: $spacing-4;
+  border: 1px solid $border;
+  border-radius: $radius-xl;
+  background: $bg-secondary;
+
+  h3 { margin: 0 0 $spacing-3; font-size: $font-size-sm; }
+}
+
+.allocation-item {
+  padding: $spacing-2 0;
+
+  & + & {
+    margin-top: $spacing-2;
+    padding-top: $spacing-3;
+    border-top: 1px solid $border;
+  }
+}
+
+.allocation-top {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  margin-bottom: $spacing-2;
+}
+
+.allocation-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-md;
+}
+
+.allocation-meta {
+  flex: 1;
+  min-width: 0;
+
+  strong { display: block; font-size: $font-size-sm; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  small { color: $text-muted; font-size: 11px; }
+}
+
+.allocation-amount {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+}
+
+.progress-track {
+  width: 100%;
+  height: 7px;
+  overflow: hidden;
+  border-radius: $radius-full;
+  background: $bg-surface;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: $primary;
+  transition: width $transition-normal, background-color $transition-fast;
+
+  &.is-over { background: $danger; }
+}
+
+.no-allocations {
+  margin: 0;
+  color: $text-secondary;
+  font-size: $font-size-xs;
+  text-align: center;
+  padding: $spacing-3 0;
+}
+
+.details-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-2;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: $spacing-3;
+  border-radius: $radius-md;
+  background: $bg-secondary;
+  border: 1px solid $border;
+
+  span { color: $text-secondary; font-size: $font-size-xs; }
+  strong { font-size: $font-size-sm; font-weight: $font-weight-medium; overflow-wrap: anywhere; }
+
+  &.is-full { grid-column: 1 / -1; }
+}
+
+.details-actions {
+  flex-shrink: 0;
+  display: flex;
+  gap: $spacing-3;
+  padding: $spacing-4 $spacing-5;
+  border-top: 1px solid $border;
+  background: $bg-primary;
+
+  button {
+    flex: 1;
+    min-height: 44px;
+    border: none;
+    border-radius: $radius-md;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    cursor: pointer;
+  }
+}
+
+.edit-btn { background: $primary; color: $text-inverse; }
+.status-btn {
+  background: $bg-card;
+  color: $danger;
+
+  &.activate-btn { color: $success; }
+}
+
+/* Inner Form Styles (inside FormShell) */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  margin-bottom: $spacing-4;
+
+  label { color: $text-secondary; font-size: $font-size-sm; }
+  textarea { resize: vertical; }
+}
+
+.optional-label { color: $text-muted; font-size: $font-size-xs; }
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-3;
+}
+
+.allocation-form-box {
+  padding: $spacing-3;
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  background: $bg-secondary;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-3;
+}
+
+.allocation-form-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: $font-size-xs;
+  color: $text-secondary;
+
+  strong { color: $primary; &.is-over { color: $danger; } }
+}
+
+.selected-cat-row {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  padding: $spacing-2;
+  border-radius: $radius-md;
+  background: $bg-primary;
+}
+
+.selected-cat-name {
+  flex: 1;
+  min-width: 0;
+  font-size: $font-size-sm;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cat-amount-input {
+  width: 96px;
+  min-height: 36px;
+  padding: 6px 8px;
+  font-size: $font-size-sm;
+}
+
+.remove-cat-btn {
+  width: 32px;
+  height: 32px;
+  min-height: unset;
+  padding: 0;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: transparent;
+  color: $danger;
+  font-size: 18px;
+}
+
+/* Desktop: Details becomes a centered modal */
+@media (min-width: $breakpoint-md) {
+  .details-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: $z-index-modal;
+    align-items: center;
+    justify-content: center;
+    padding: $spacing-4;
+    background: rgba($bg-canvas, 0.72);
+    backdrop-filter: blur(4px);
+    border-radius: 0;
+  }
+
+  .details-panel {
+    max-width: 540px;
+    height: auto;
+    max-height: 90dvh;
+    border: 1px solid $border;
+    border-radius: $radius-xl;
+    box-shadow: $shadow-lg;
+  }
+
+  .details-back-btn { display: none; }
+  .details-close-btn { display: grid; }
+}
+
+@media (max-width: 420px) {
+  .donut-card { flex-direction: column; text-align: center; }
+  .donut-stats { width: 100%; }
+  .form-row { grid-template-columns: 1fr; gap: 0; }
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-2;
+
+  > .form-group {
+    min-width: 0;
+  }
+
+  input,
+  select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  input[type='date'] {
+    padding: 10px 8px;
+    font-size: 13px;
+
+    &::-webkit-date-and-time-value {
+      text-align: left;
+    }
+
+    &::-webkit-calendar-picker-indicator {
+      margin-left: 2px;
+      padding: 0;
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+
+/* Only stack on ultra-narrow screens (< 340px) */
+@media (max-width: 340px) {
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.field-error {
+  color: $danger;
+  font-size: $font-size-xs;
+}

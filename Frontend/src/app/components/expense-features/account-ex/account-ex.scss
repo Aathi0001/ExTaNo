@@ -1,0 +1,369 @@
+@use '../../../../_variable' as *;
+
+.account-container {
+  width: 100%;
+  padding-bottom: 96px;
+  background: transparent;
+  color: $text-primary;
+}
+
+.message {
+  padding: $spacing-3 $spacing-4;
+  margin-bottom: $spacing-3;
+  border-radius: $radius-md;
+  font-size: $font-size-sm;
+
+  &.error { color: $danger; background: rgba($danger, 0.12); }
+  &.success { color: $success; background: rgba($success, 0.12); }
+}
+
+/* Segmented Pill Toggle */
+.account-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-1;
+  padding: 4px;
+  margin-bottom: $spacing-4;
+  border: 1px solid $border;
+  border-radius: $radius-full;
+  background: $bg-primary;
+
+  button {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: none;
+    border-radius: $radius-full;
+    background: transparent;
+    color: $text-secondary;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: $transition-fast;
+
+    span { font-size: $font-size-xs; opacity: 0.75; }
+
+    &.active {
+      color: $text-inverse;
+      background: $primary;
+    }
+  }
+}
+
+.account-list {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+}
+
+.account-row {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-3;
+  border: 1px solid transparent;
+  border-radius: $radius-lg;
+  background: $bg-primary;
+  color: $text-primary;
+  text-align: left;
+  cursor: pointer;
+  transition: $transition-fast;
+
+  &:hover {
+    background: $bg-card;
+    border-color: $border-light;
+  }
+
+  &:active { background: $bg-card; }
+}
+
+.account-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: $radius-md;
+  color: #171717;
+  background: #BDBDBD;
+}
+
+.icon-cash { background: #A5F3B5; }
+.icon-bank { background: #E3C2EB; }
+.icon-credit_card { background: #C78BEE; }
+.icon-debit_card { background: #A5D8FF; }
+.icon-wallet { background: #E6F463; }
+.icon-investment { background: #F6C987; }
+.icon-other { background: #BDBDBD; }
+
+.account-info {
+  flex: 1;
+  min-width: 0;
+
+  h3 {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+  }
+
+  p {
+    margin: 2px 0 0;
+    color: $text-secondary;
+    font-size: $font-size-xs;
+  }
+}
+
+.account-amount {
+  flex-shrink: 0;
+
+  strong {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    white-space: nowrap;
+  }
+}
+
+.row-arrow {
+  color: $primary;
+  font-size: 22px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.empty-state,
+.loading-state {
+  padding: $spacing-8 $spacing-3;
+  text-align: center;
+  color: $text-secondary;
+  border-radius: $radius-lg;
+  background: $bg-primary;
+
+  h3 { margin: 0 0 $spacing-1; color: $text-primary; font-size: $font-size-base; }
+  p { margin: 0; font-size: $font-size-sm; }
+}
+
+/* Account Details: fit inside .manage-detail-card on Mobile, fixed header & footer */
+.details-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: $z-index-overlay;
+  display: flex;
+  background: $bg-primary;
+  border-radius: $radius-2xl;
+  overflow: hidden;
+}
+
+.details-panel {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: $bg-primary;
+  overflow: hidden;
+}
+
+.details-topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  padding: $spacing-4 $spacing-5;
+  border-bottom: 1px solid $border;
+
+  h2 {
+    flex: 1;
+    margin: 0;
+    font-size: $font-size-lg;
+  }
+}
+
+.details-back-btn,
+.details-close-btn {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: $radius-lg;
+  background: $bg-card;
+  color: $text-primary;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover { background: $bg-surface; }
+}
+
+.details-close-btn {
+  display: none;
+  border-radius: $radius-full;
+}
+
+.details-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: $spacing-5;
+}
+
+.details-heading {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  margin-bottom: $spacing-4;
+
+  h3 { margin: 0 0 4px; font-size: $font-size-lg; }
+}
+
+.status {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: $radius-full;
+  background: rgba($success, 0.15);
+  color: $success;
+  font-size: $font-size-xs;
+
+  &.inactive { background: rgba($text-muted, 0.15); color: $text-secondary; }
+}
+
+.details-balance-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: $spacing-4;
+  margin-bottom: $spacing-4;
+  border-radius: $radius-lg;
+  background: $bg-secondary;
+  border: 1px solid $border;
+
+  span { color: $text-secondary; font-size: $font-size-xs; }
+  strong { font-size: $font-size-2xl; font-weight: $font-weight-semibold; }
+}
+
+.details-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-3;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: $spacing-3;
+  border-radius: $radius-md;
+  background: $bg-secondary;
+  border: 1px solid $border;
+
+  span { color: $text-secondary; font-size: $font-size-xs; }
+  strong { color: $text-primary; font-size: $font-size-sm; font-weight: $font-weight-medium; overflow-wrap: anywhere; }
+
+  &.is-full { grid-column: 1 / -1; }
+}
+
+.details-actions {
+  flex-shrink: 0;
+  display: flex;
+  gap: $spacing-3;
+  padding: $spacing-4 $spacing-5;
+  border-top: 1px solid $border;
+  background: $bg-primary;
+
+  button {
+    flex: 1;
+    min-height: 44px;
+    padding: 10px $spacing-4;
+    border: none;
+    border-radius: $radius-md;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    cursor: pointer;
+  }
+}
+
+.edit-btn { background: $primary; color: $text-inverse; }
+.status-btn {
+  background: $bg-card;
+  color: $danger;
+
+  &.activate-btn { color: $success; }
+}
+
+/* Inner Form Fields (used inside FormShell) */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  margin-bottom: $spacing-4;
+
+  label { color: $text-secondary; font-size: $font-size-sm; span { color: $text-muted; } }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    background: $bg-input;
+    color: $text-primary;
+    font-size: $font-size-sm;
+  }
+
+  textarea { resize: vertical; }
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-3;
+}
+
+.field-error {
+  color: $danger;
+  font-size: $font-size-xs;
+}
+
+/* Desktop: Account Details becomes a normal centered modal */
+@media (min-width: $breakpoint-md) {
+  .details-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: $z-index-modal;
+    align-items: center;
+    justify-content: center;
+    padding: $spacing-4;
+    background: rgba($bg-canvas, 0.72);
+    backdrop-filter: blur(4px);
+    border-radius: 0;
+  }
+
+  .details-panel {
+    max-width: 500px;
+    height: auto;
+    max-height: 90dvh;
+    border: 1px solid $border;
+    border-radius: $radius-xl;
+    box-shadow: $shadow-lg;
+  }
+
+  .details-back-btn { display: none; }
+  .details-close-btn { display: grid; }
+}
+
+@media (max-width: 380px) {
+  .form-row { grid-template-columns: 1fr; gap: 0; }
+  .details-list { grid-template-columns: 1fr; }
+}

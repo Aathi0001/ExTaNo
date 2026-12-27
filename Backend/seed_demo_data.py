@@ -12,7 +12,7 @@ from app.databases.base import Base
 # Import models so SQLAlchemy registers all tables.
 import app.models.core
 import app.models.expense
-import app.models.note
+import app.models.notea
 import app.models.task
 
 

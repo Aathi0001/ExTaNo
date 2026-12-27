@@ -1,0 +1,299 @@
+<div class="budget-container">
+  @if (errorMessage) {
+    <div class="message error">
+      <span>{{ errorMessage }}</span>
+      <button type="button" (click)="clearMessages()">&times;</button>
+    </div>
+  }
+  @if (successMessage) {
+    <div class="message success">
+      <span>{{ successMessage }}</span>
+      <button type="button" (click)="clearMessages()">&times;</button>
+    </div>
+  }
+
+  <!-- Summary Allocation Bar -->
+  <div class="summary-bar-card">
+    <div class="summary-bar-top">
+      <div>
+        <span>Total Budget ({{ activeBudgetCount }} active)</span>
+        <strong>₹{{ totalBudgetAmount | number:'1.0-0' }}</strong>
+      </div>
+      <span class="summary-percent">{{ totalAllocationPercent }}% allocated</span>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" [style.width.%]="totalAllocationPercent"></div>
+    </div>
+
+    <div class="summary-bar-footer">
+      <span>Allocated <strong class="accent-secondary">₹{{ totalAllocatedAmount | number:'1.0-0' }}</strong></span>
+      <span>Remaining <strong class="accent-primary">₹{{ totalRemainingAmount | number:'1.0-0' }}</strong></span>
+    </div>
+  </div>
+
+  <!-- Segmented Pill Toggle -->
+  <div class="budget-tabs">
+    <button type="button" [class.active]="statusFilter === 'active'" (click)="statusFilter = 'active'">
+      Active <span>{{ activeBudgetCount }}</span>
+    </button>
+    <button type="button" [class.active]="statusFilter === 'inactive'" (click)="statusFilter = 'inactive'">
+      Inactive <span>{{ inactiveBudgetCount }}</span>
+    </button>
+  </div>
+
+  <!-- List -->
+  @if (loading) {
+    <div class="loading-state">Loading budgets...</div>
+  } @else {
+    <div class="budget-list">
+      @if (filteredBudgets.length === 0) {
+        <div class="empty-state">
+          <h3>No {{ statusFilter }} budgets</h3>
+          <p>{{ statusFilter === 'active' ? 'Tap + Budget to create your first spending limit.' : 'No inactive budgets found.' }}</p>
+        </div>
+      }
+
+      @for (budget of filteredBudgets; track budget.id) {
+        <button type="button" class="budget-row" (click)="openDetails(budget)">
+          <div class="budget-row-top">
+            <div class="budget-icon">
+              <app-icon name="piggy-bank" [width]="20" [height]="20"></app-icon>
+            </div>
+            <div class="budget-info">
+              <h3>{{ budget.name }}</h3>
+              <p>{{ getPeriodLabel(budget.period_type) }} &middot; {{ budget.categories.length }} categories</p>
+            </div>
+            <div class="budget-amount">
+              <strong>₹{{ budget.amount | number:'1.0-0' }}</strong>
+              <span>{{ getAllocationPercent(budget) }}% allocated</span>
+            </div>
+          </div>
+
+          <!-- Multi-segment colored allocation bar -->
+          <div class="segmented-bar">
+            @for (cat of budget.categories; track cat.category_id) {
+              <span
+                class="bar-segment"
+                [style.width.%]="getCategoryPercent(cat.allocated_amount, budget.amount)"
+                [style.background]="cat.color || '#E6F463'"
+              ></span>
+            }
+          </div>
+
+          <div class="budget-row-footer">
+            <span>₹{{ getAllocatedAmount(budget) | number:'1.0-0' }} allocated</span>
+            <strong class="remaining-text">₹{{ getUnallocatedAmount(budget) | number:'1.0-0' }} left</strong>
+          </div>
+        </button>
+      }
+    </div>
+  }
+
+  <app-create-fab text="Budget" label="Create budget" (clicked)="openCreateForm()"></app-create-fab>
+
+  <!-- Budget Details: Fits card on Mobile, Centered Modal on Desktop -->
+  @if (selectedBudget && !showForm) {
+    <div class="details-overlay" (click)="closeDetails()">
+      <div class="details-panel" (click)="$event.stopPropagation()">
+        <div class="details-topbar">
+          <button type="button" class="details-back-btn" aria-label="Back" (click)="closeDetails()">
+            <app-icon name="chevron-left" [width]="20" [height]="20"></app-icon>
+          </button>
+          <h2>{{ selectedBudget.name }}</h2>
+          <button type="button" class="details-close-btn" aria-label="Close" (click)="closeDetails()">&times;</button>
+        </div>
+
+        <div class="details-body">
+          <!-- Ring Chart + Key Stats -->
+          <div class="donut-card">
+            <div class="donut-ring" [style.background]="getDonutGradient(selectedBudget)">
+              <div class="donut-hole">
+                <strong>{{ getAllocationPercent(selectedBudget) }}%</strong>
+                <span>allocated</span>
+              </div>
+            </div>
+
+            <div class="donut-stats">
+              <div>
+                <span>Total Limit</span>
+                <strong>₹{{ selectedBudget.amount | number:'1.0-2' }}</strong>
+              </div>
+              <div>
+                <span>Allocated</span>
+                <strong class="accent-secondary">₹{{ getAllocatedAmount(selectedBudget) | number:'1.0-2' }}</strong>
+              </div>
+              <div>
+                <span>Remaining</span>
+                <strong class="accent-primary">₹{{ getUnallocatedAmount(selectedBudget) | number:'1.0-2' }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Category Breakdown Bars -->
+          <div class="detail-section">
+            <h3>Category Allocations</h3>
+            @if (selectedBudget.categories.length === 0) {
+              <p class="no-allocations">No category allocations added yet.</p>
+            } @else {
+              @for (cat of selectedBudget.categories; track cat.category_id) {
+                <div class="allocation-item">
+                  <div class="allocation-top">
+                    <span class="allocation-icon" [style.background]="(cat.color || '#64748B') + '26'" [style.color]="cat.color || '#FFFFFF'">
+                      <app-icon [name]="cat.icon || 'tag'" [width]="18" [height]="18"></app-icon>
+                    </span>
+                    <div class="allocation-meta">
+                      <strong>{{ cat.category_name }}</strong>
+                      <small>{{ getCategoryPercent(cat.allocated_amount, selectedBudget.amount) | number:'1.0-1' }}% of budget</small>
+                    </div>
+                    <strong class="allocation-amount">₹{{ cat.allocated_amount | number:'1.0-2' }}</strong>
+                  </div>
+                  <div class="progress-track">
+                    <div
+                      class="progress-fill"
+                      [style.width.%]="getCategoryPercent(cat.allocated_amount, selectedBudget.amount)"
+                      [style.background]="cat.color || '#E6F463'"
+                    ></div>
+                  </div>
+                </div>
+              }
+            }
+          </div>
+
+          <!-- Metadata Grid -->
+          <div class="details-meta-grid">
+            <div class="detail-item"><span>Period</span><strong>{{ getPeriodLabel(selectedBudget.period_type) }}</strong></div>
+            <div class="detail-item"><span>Status</span><strong>{{ selectedBudget.is_active ? 'Active' : 'Inactive' }}</strong></div>
+            <div class="detail-item"><span>Start Date</span><strong>{{ selectedBudget.start_date | date:'dd MMM yyyy' }}</strong></div>
+            <div class="detail-item"><span>End Date</span><strong>{{ selectedBudget.end_date | date:'dd MMM yyyy' }}</strong></div>
+            @if (selectedBudget.description) {
+              <div class="detail-item is-full"><span>Description</span><strong>{{ selectedBudget.description }}</strong></div>
+            }
+          </div>
+        </div>
+
+        <div class="details-actions">
+          <button type="button" class="edit-btn" (click)="openEditForm()">Edit Budget</button>
+          <button type="button" class="status-btn" [class.activate-btn]="!selectedBudget.is_active" (click)="toggleBudgetStatus()">
+            {{ selectedBudget.is_active ? 'Deactivate' : 'Reactivate' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Create / Edit Form using FormShell -->
+  <app-form-shell
+    [open]="showForm"
+    [title]="editingBudgetId ? 'Edit Budget' : 'Create Budget'"
+    [subtitle]="editingBudgetId ? 'Update your spending limit and allocations.' : 'Plan your spending limit across categories.'"
+    [saveLabel]="editingBudgetId ? 'Save Changes' : 'Create Budget'"
+    [saving]="saving"
+    [error]="formError"
+    (closed)="closeForm()"
+    (saved)="saveBudget()"
+  >
+    <div [formGroup]="form">
+      <div class="form-group">
+        <label for="budgetName">Budget Name</label>
+        <input id="budgetName" type="text" formControlName="name" placeholder="e.g. Monthly Essentials" maxlength="100" />
+        @if (getError('name', 'Budget Name')) {
+          <small class="field-error">{{ getError('name', 'Budget Name') }}</small>
+        }
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="budgetAmount">Budget Amount (₹)</label>
+          <input id="budgetAmount" type="number" formControlName="amount" min="0.01" step="0.01" placeholder="0.00" />
+          @if (getError('amount', 'Budget Amount')) {
+            <small class="field-error">{{ getError('amount', 'Budget Amount') }}</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="periodType">Period</label>
+          <select id="periodType" formControlName="period_type">
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="startDate">Start Date</label>
+          <input id="startDate" type="date" formControlName="start_date" />
+          @if (getError('start_date', 'Start Date')) {
+            <small class="field-error">{{ getError('start_date', 'Start Date') }}</small>
+          }
+        </div>
+        <div class="form-group">
+          <label for="endDate">End Date</label>
+          <input id="endDate" type="date" formControlName="end_date" />
+          @if (getError('end_date', 'End Date')) {
+            <small class="field-error">{{ getError('end_date', 'End Date') }}</small>
+          }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="budgetDescription">Description <span class="optional-label">(Optional)</span></label>
+        <textarea id="budgetDescription" formControlName="description" rows="2" maxlength="500" placeholder="Add a short note..."></textarea>
+        @if (getError('description', 'Description')) {
+          <small class="field-error">{{ getError('description', 'Description') }}</small>
+        }
+      </div>
+    </div>
+
+    <!-- Category Allocation Picker with Live Meter -->
+    <div class="allocation-form-box">
+      <div class="allocation-form-head">
+        <span>Category Allocations</span>
+        <strong [class.is-over]="formOverBudget">
+          ₹{{ formAllocatedTotal | number:'1.0-0' }} / ₹{{ form.controls.amount.value || 0 | number:'1.0-0' }}
+        </strong>
+      </div>
+      <div class="progress-track">
+        <div
+          class="progress-fill"
+          [class.is-over]="formOverBudget"
+          [style.width.%]="formAllocationPercent"
+        ></div>
+      </div>
+
+      <select class="cat-picker" #catSelect (change)="addCategory(+catSelect.value); catSelect.value = ''">
+        <option value="">+ Add a category</option>
+        @for (cat of categories; track cat.id) {
+          <option [value]="cat.id" [disabled]="allocatedCategories.some(c => c.category_id === cat.id)">
+            {{ cat.name }}{{ cat.category_type === 'income' ? ' (Income)' : '' }}
+          </option>
+        }
+      </select>
+
+      @for (item of allocatedCategories; track item.category_id) {
+        @if (getCategoryDetails(item.category_id); as cat) {
+          <div class="selected-cat-row">
+            <span class="allocation-icon" [style.background]="(cat.color || '#64748B') + '26'" [style.color]="cat.color || '#FFFFFF'">
+              <app-icon [name]="cat.icon || 'tag'" [width]="18" [height]="18"></app-icon>
+            </span>
+            <strong class="selected-cat-name">{{ cat.name }}</strong>
+            <input
+              type="number"
+              class="cat-amount-input"
+              [(ngModel)]="item.allocated_amount"
+              min="0.01"
+              step="0.01"
+              placeholder="₹0"
+            />
+            <button type="button" class="remove-cat-btn" (click)="removeCategory(item.category_id)" aria-label="Remove">&times;</button>
+          </div>
+        }
+      } @empty {
+        <p class="no-allocations">No categories selected yet (optional).</p>
+      }
+    </div>
+  </app-form-shell>
+</div>
