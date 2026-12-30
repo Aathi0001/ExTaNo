@@ -1,0 +1,834 @@
+
+[
+  {
+    "feature": "accounts",
+    "base_url": "/api/expenses/accounts",
+    "endpoints": [
+      {
+        "name": "get_accounts",
+        "method": "GET",
+        "path": "/",
+        "request": null,
+        "response": {
+          "active_count": 1,
+          "inactive_count": 1,
+          "active_accounts": [
+            {
+              "id": 1,
+              "name": "HDFC Savings",
+              "account_type": "bank",
+              "initial_amount": 25000.00,
+              "currency": "INR",
+              "icon": "wallet",
+              "color_id": 1,
+              "color": {"id": 1, "name": "Blue", "hex_code": "#4285F4"},
+              "description": "Primary savings account",
+              "is_active": true,
+              "created_at": "2026-12-01T10:00:00",
+              "updated_at": "2026-12-01T10:00:00",
+              "deactivated_at": null
+            }
+          ],
+          "inactive_accounts": [],
+          "colors": [
+            {"id": 1, "name": "Blue", "hex_code": "#4285F4"}
+          ],
+          "account_types": [
+            {"label": "Bank", "value": "bank", "icon": "building"},
+            {"label": "Cash", "value": "cash", "icon": "wallet"}
+          ],
+          "currencies": [
+            {"code": "INR", "name": "Indian Rupee", "symbol": "₹"}
+          ]
+        }
+      },
+      {
+        "name": "get_account",
+        "method": "GET",
+        "path": "/{account_id}",
+        "request": null,
+        "response": {
+          "id": 1,
+          "name": "HDFC Savings",
+          "account_type": "bank",
+          "initial_amount": 25000.00,
+          "currency": "INR",
+          "icon": "wallet",
+          "color_id": 1,
+          "color": {"id": 1, "name": "Blue", "hex_code": "#4285F4"},
+          "description": "Primary savings account",
+          "is_active": true,
+          "created_at": "2026-12-01T10:00:00",
+          "updated_at": "2026-12-01T10:00:00",
+          "deactivated_at": null
+        }
+      },
+      {
+        "name": "create_account",
+        "method": "POST",
+        "path": "/",
+        "request": {
+          "name": "HDFC Savings",
+          "account_type": "bank",
+          "initial_amount": 25000.00,
+          "currency": "INR",
+          "icon": "wallet",
+          "color_id": 1,
+          "description": "Primary savings account"
+        },
+        "response_status": 201,
+        "response": {
+          "id": 1,
+          "name": "HDFC Savings",
+          "account_type": "bank",
+          "initial_amount": 25000.00,
+          "currency": "INR",
+          "icon": "wallet",
+          "color_id": 1,
+          "color": {"id": 1, "name": "Blue", "hex_code": "#4285F4"},
+          "description": "Primary savings account",
+          "is_active": true,
+          "created_at": "2026-12-01T10:00:00",
+          "updated_at": "2026-12-01T10:00:00",
+          "deactivated_at": null
+        }
+      },
+      {
+        "name": "update_account",
+        "method": "PUT",
+        "path": "/{account_id}",
+        "request": {
+          "name": "HDFC Salary Account",
+          "initial_amount": 30000.00,
+          "description": "Updated account details"
+        },
+        "response": {
+          "id": 1,
+          "name": "HDFC Salary Account",
+          "account_type": "bank",
+          "initial_amount": 30000.00,
+          "currency": "INR",
+          "icon": "wallet",
+          "color_id": 1,
+          "color": {"id": 1, "name": "Blue", "hex_code": "#4285F4"},
+          "description": "Updated account details",
+          "is_active": true,
+          "created_at": "2026-12-01T10:00:00",
+          "updated_at": "2026-12-02T10:00:00",
+          "deactivated_at": null
+        }
+      },
+      {
+        "name": "update_account_status",
+        "method": "PATCH",
+        "path": "/{account_id}/status",
+        "request": {"is_active": false},
+        "response": {
+          "id": 1,
+          "name": "HDFC Savings",
+          "account_type": "bank",
+          "initial_amount": 25000.00,
+          "currency": "INR",
+          "icon": "wallet",
+          "color_id": 1,
+          "color": {"id": 1, "name": "Blue", "hex_code": "#4285F4"},
+          "description": "Primary savings account",
+          "is_active": false,
+          "created_at": "2026-12-01T10:00:00",
+          "updated_at": "2026-12-02T10:00:00",
+          "deactivated_at": "2026-12-02T10:00:00"
+        }
+      },
+      {
+        "name": "delete_account",
+        "method": "DELETE",
+        "path": "/{account_id}",
+        "request": null,
+        "response_status": 204,
+        "response": null
+      }
+    ]
+  },
+  {
+    "feature": "categories",
+    "base_url": "/api/expenses/categories",
+    "endpoints": [
+      {
+        "name": "get_categories",
+        "method": "GET",
+        "path": "/",
+        "request": null,
+        "response": {
+          "categories": [
+            {
+              "id": 1,
+              "name": "Food",
+              "category_type": "expense",
+              "icon": "utensils",
+              "color_id": 2,
+              "parent_id": null,
+              "description": "Food expenses",
+              "is_active": true,
+              "created_at": "2026-12-01T10:00:00",
+              "updated_at": "2026-12-01T10:00:00"
+            }
+          ],
+          "colors": [
+            {
+              "id": 2,
+              "name": "Orange",
+              "hex_code": "#FF9800",
+              "color_type": "category",
+              "position": 1
+            }
+          ],
+          "category_types": [
+            {"label": "Expense", "value": "expense"},
+            {"label": "Income", "value": "income"}
+          ],
+          "active_expense_count": 1,
+          "active_income_count": 1,
+          "inactive_expense_count": 0,
+          "inactive_income_count": 0
+        }
+      },
+      {
+        "name": "get_category",
+        "method": "GET",
+        "path": "/{category_id}",
+        "request": null,
+        "response": {
+          "id": 1,
+          "name": "Food",
+          "category_type": "expense",
+          "icon": "utensils",
+          "color_id": 2,
+          "parent_id": null,
+          "description": "Food expenses",
+          "is_active": true,
+          "created_at": "2026-12-01T10:00:00",
+          "updated_at": "2026-12-01T10:00:00"
+        }
+      },
+      {
+        "name": "create_category",
+        "method": "POST",
+        "path": "/",
+        "request": {
+          "name": "Food",
+          "category_type": "expense",
+          "icon": "utensils",
+          "color_id": 2,
+          "parent_id": null,
+          "description": "Food expenses"
+        },
+        "response_status": 201,
+        "response": {
+          "id": 1,
+          "name": "Food",
+          "category_type": "expense",
+          "icon": "utensils",
+          "color_id": 2,
+          "parent_id": null,
+          "description": "Food expenses",
+          "is_active": true,
+          "created_at": "2026-12-01T10:00:00",
+          "updated_at": "2026-12-01T10:00:00"
+        }
+      },
+      {
+        "name": "update_category",
+        "method": "PUT",
+        "path": "/{category_id}",
+        "request": {
+          "name": "Groceries",
+          "icon": "shopping-basket",
+          "color_id": 3,
+          "description": "Grocery purchases"
+        },
+        "response": {
+          "id": 1,
+          "name": "Groceries",
+          "category_type": "expense",
+          "icon": "shopping-basket",
+          "color_id": 3,
+          "parent_id": null,
+          "description": "Grocery purchases",
+          "is_active": true,
+          "created_at": "2026-12-01T10:00:00",
+          "updated_at": "2026-12-02T10:00:00"
+        }
+      },
+      {
+        "name": "update_category_status",
+        "method": "PATCH",
+        "path": "/{category_id}/status",
+        "request": {"is_active": false},
+        "response": {
+          "id": 1,
+          "name": "Food",
+          "category_type": "expense",
+          "icon": "utensils",
+          "color_id": 2,
+          "parent_id": null,
+          "description": "Food expenses",
+          "is_active": false,
+          "created_at": "2026-12-01T10:00:00",
+          "updated_at": "2026-12-02T10:00:00"
+        }
+      }
+    ]
+  },
+  {
+    "feature": "budget_limits",
+    "base_url": "/api/expenses/budgets",
+    "endpoints": [
+      {
+        "name": "get_budgets",
+        "method": "GET",
+        "path": "/",
+        "query": {
+          "year": 2027,
+          "month": 1
+        },
+        "request": null,
+        "response": {
+          "year": 2027,
+          "selected_month": 1,
+          "timeline": [
+            {
+              "month": 1,
+              "label": "January",
+              "budget_count": 1,
+              "active_count": 1,
+              "inactive_count": 0,
+              "closed_count": 0
+            }
+          ],
+          "budgets": [
+            {
+              "id": 1,
+              "parent_budget_id": null,
+              "name": "January Budget",
+              "amount": 20000.00,
+              "period_type": "monthly",
+              "start_date": "2027-01-01",
+              "end_date": "2027-01-31",
+              "repeat": true,
+              "spent_amount": 3000.00,
+              "remaining_amount": 17000.00,
+              "is_closed": false,
+              "closed_at": null,
+              "description": "Monthly expense budget",
+              "is_active": true,
+              "created_at": "2026-12-30T10:00:00",
+              "updated_at": "2026-12-30T10:00:00",
+              "categories": [
+                {
+                  "id": 1,
+                  "category_id": 1,
+                  "category": {
+                    "id": 1,
+                    "name": "Food",
+                    "category_type": "expense",
+                    "icon": "utensils",
+                    "color_id": 2,
+                    "color": {
+                      "id": 2,
+                      "name": "Orange",
+                      "hex_code": "#FF9800"
+                    },
+                    "parent_id": null,
+                    "description": "Food expenses",
+                    "is_active": true,
+                    "created_at": "2026-12-01T10:00:00",
+                    "updated_at": "2026-12-01T10:00:00"
+                  },
+                  "allocated_amount": 8000.00,
+                  "spent_amount": 3000.00
+                }
+              ]
+            }
+          ],
+          "active_count": 1,
+          "inactive_count": 0,
+          "closed_count": 0
+        }
+      },
+      {
+        "name": "get_budget",
+        "method": "GET",
+        "path": "/{budget_id}",
+        "request": null,
+        "response": {
+          "id": 1,
+          "parent_budget_id": null,
+          "name": "January Budget",
+          "amount": 20000.00,
+          "period_type": "monthly",
+          "start_date": "2027-01-01",
+          "end_date": "2027-01-31",
+          "repeat": true,
+          "spent_amount": 3000.00,
+          "remaining_amount": 17000.00,
+          "is_closed": false,
+          "closed_at": null,
+          "description": "Monthly expense budget",
+          "is_active": true,
+          "created_at": "2026-12-30T10:00:00",
+          "updated_at": "2026-12-30T10:00:00",
+          "categories": [
+            {
+              "id": 1,
+              "category_id": 1,
+              "category": {
+                "id": 1,
+                "name": "Food",
+                "category_type": "expense",
+                "icon": "utensils",
+                "color_id": 2,
+                "color": {
+                  "id": 2,
+                  "name": "Orange",
+                  "hex_code": "#FF9800"
+                },
+                "parent_id": null,
+                "description": "Food expenses",
+                "is_active": true,
+                "created_at": "2026-12-01T10:00:00",
+                "updated_at": "2026-12-01T10:00:00"
+              },
+              "allocated_amount": 8000.00,
+              "spent_amount": 3000.00
+            }
+          ]
+        }
+      },
+      {
+        "name": "create_budget",
+        "method": "POST",
+        "path": "/",
+        "request": {
+          "name": "January Budget",
+          "amount": 20000.00,
+          "period_type": "monthly",
+          "start_date": "2027-01-01",
+          "end_date": "2027-01-31",
+          "repeat": true,
+          "parent_budget_id": null,
+          "description": "Monthly expense budget",
+          "categories": [
+            {"category_id": 1, "allocated_amount": 8000.00},
+            {"category_id": 2, "allocated_amount": 12000.00}
+          ]
+        },
+        "response_status": 201,
+        "response": {
+          "id": 1,
+          "parent_budget_id": null,
+          "name": "January Budget",
+          "amount": 20000.00,
+          "period_type": "monthly",
+          "start_date": "2027-01-01",
+          "end_date": "2027-01-31",
+          "repeat": true,
+          "spent_amount": 0.00,
+          "remaining_amount": 20000.00,
+          "is_closed": false,
+          "closed_at": null,
+          "description": "Monthly expense budget",
+          "is_active": true,
+          "created_at": "2026-12-30T10:00:00",
+          "updated_at": "2026-12-30T10:00:00",
+          "categories": []
+        }
+      },
+      {
+        "name": "update_budget",
+        "method": "PUT",
+        "path": "/{budget_id}",
+        "request": {
+          "name": "January Household Budget",
+          "amount": 25000.00,
+          "categories": [
+            {"category_id": 1, "allocated_amount": 10000.00},
+            {"category_id": 2, "allocated_amount": 15000.00}
+          ]
+        },
+        "response": {
+          "id": 1,
+          "parent_budget_id": null,
+          "name": "January Household Budget",
+          "amount": 25000.00,
+          "period_type": "monthly",
+          "start_date": "2027-01-01",
+          "end_date": "2027-01-31",
+          "repeat": true,
+          "spent_amount": 3000.00,
+          "remaining_amount": 22000.00,
+          "is_closed": false,
+          "closed_at": null,
+          "description": "Monthly expense budget",
+          "is_active": true,
+          "created_at": "2026-12-30T10:00:00",
+          "updated_at": "2026-12-31T10:00:00",
+          "categories": []
+        }
+      },
+      {
+        "name": "update_budget_status",
+        "method": "PATCH",
+        "path": "/{budget_id}/status",
+        "request": {"is_active": false},
+        "response": {
+          "id": 1,
+          "parent_budget_id": null,
+          "name": "January Budget",
+          "amount": 20000.00,
+          "period_type": "monthly",
+          "start_date": "2027-01-01",
+          "end_date": "2027-01-31",
+          "repeat": true,
+          "spent_amount": 3000.00,
+          "remaining_amount": 17000.00,
+          "is_closed": false,
+          "closed_at": null,
+          "description": "Monthly expense budget",
+          "is_active": false,
+          "created_at": "2026-12-30T10:00:00",
+          "updated_at": "2026-12-31T10:00:00",
+          "categories": []
+        }
+      },
+      {
+        "name": "delete_budget",
+        "method": "DELETE",
+        "path": "/{budget_id}",
+        "request": null,
+        "response_status": 204,
+        "response": null
+      }
+    ]
+  },
+  {
+    "feature": "payment_methods",
+    "base_url": "/api/expenses/payment-methods",
+    "endpoints": [
+      {
+        "name": "get_payment_methods",
+        "method": "GET",
+        "path": "/",
+        "request": null,
+        "response": {
+          "payment_methods": [
+            {
+              "id": 1,
+              "name": "HDFC Debit Card",
+              "method_type": "debit_card",
+              "account_id": 1,
+              "account_name": "HDFC Savings",
+              "description": "Primary debit card",
+              "is_active": true,
+              "created_at": "2026-12-01T10:00:00",
+              "updated_at": "2026-12-01T10:00:00"
+            }
+          ],
+          "accounts": [
+            {
+              "id": 1,
+              "name": "HDFC Savings",
+              "account_type": "bank"
+            }
+          ]
+        }
+      },
+      {
+        "name": "get_payment_method",
+        "method": "GET",
+        "path": "/{payment_method_id}",
+        "request": null,
+        "response": {
+          "id": 1,
+          "name": "HDFC Debit Card",
+          "method_type": "debit_card",
+          "account_id": 1,
+          "account_name": "HDFC Savings",
+          "description": "Primary debit card",
+          "is_active": true,
+          "created_at": "2026-12-01T10:00:00",
+          "updated_at": "2026-12-01T10:00:00"
+        }
+      },
+      {
+        "name": "create_payment_method",
+        "method": "POST",
+        "path": "/",
+        "request": {
+          "name": "HDFC Debit Card",
+          "method_type": "debit_card",
+          "account_id": 1,
+          "description": "Primary debit card"
+        },
+        "response_status": 201,
+        "response": {
+          "id": 1,
+          "name": "HDFC Debit Card",
+          "method_type": "debit_card",
+          "account_id": 1,
+          "account_name": "HDFC Savings",
+          "description": "Primary debit card",
+          "is_active": true,
+          "created_at": "2026-12-01T10:00:00",
+          "updated_at": "2026-12-01T10:00:00"
+        }
+      },
+      {
+        "name": "update_payment_method",
+        "method": "PUT",
+        "path": "/{payment_method_id}",
+        "request": {
+          "name": "HDFC Platinum Debit Card",
+          "method_type": "debit_card",
+          "account_id": 1,
+          "description": "Updated card details"
+        },
+        "response": {
+          "id": 1,
+          "name": "HDFC Platinum Debit Card",
+          "method_type": "debit_card",
+          "account_id": 1,
+          "account_name": "HDFC Savings",
+          "description": "Updated card details",
+          "is_active": true,
+          "created_at": "2026-12-01T10:00:00",
+          "updated_at": "2026-12-02T10:00:00"
+        }
+      },
+      {
+        "name": "update_payment_method_status",
+        "method": "PATCH",
+        "path": "/{payment_method_id}/status",
+        "request": {"is_active": false},
+        "response": {
+          "id": 1,
+          "name": "HDFC Debit Card",
+          "method_type": "debit_card",
+          "account_id": 1,
+          "account_name": "HDFC Savings",
+          "description": "Primary debit card",
+          "is_active": false,
+          "created_at": "2026-12-01T10:00:00",
+          "updated_at": "2026-12-02T10:00:00"
+        }
+      },
+      {
+        "name": "delete_payment_method",
+        "method": "DELETE",
+        "path": "/{payment_method_id}",
+        "request": null,
+        "response_status": 204,
+        "response": null
+      }
+    ]
+  },
+  {
+    "feature": "recurring_transactions",
+    "base_url": "/api/expenses/recurring-transactions",
+    "endpoints": [
+      {
+        "name": "get_recurring_transactions",
+        "method": "GET",
+        "path": "/",
+        "request": null,
+        "response": [
+          {
+            "id": 1,
+            "title": "Monthly Rent",
+            "transaction_type": "expense",
+            "amount": 12000.00,
+            "category_id": 1,
+            "category_name": "Housing",
+            "category_icon": "house",
+            "category_color": {
+              "id": 2,
+              "name": "Orange",
+              "hex_code": "#FF9800"
+            },
+            "account_id": 1,
+            "account_name": "HDFC Savings",
+            "payment_method_id": 1,
+            "payment_method_name": "HDFC Debit Card",
+            "frequency": "monthly",
+            "start_date": "2027-01-01",
+            "end_date": null,
+            "next_due_date": "2027-02-01",
+            "last_generated_date": "2027-01-01",
+            "description": "Monthly house rent",
+            "is_active": true,
+            "created_at": "2026-12-30T10:00:00",
+            "updated_at": "2027-01-01T10:00:00"
+          }
+        ]
+      },
+      {
+        "name": "get_recurring_transaction",
+        "method": "GET",
+        "path": "/{recurring_transaction_id}",
+        "request": null,
+        "response": {
+          "id": 1,
+          "title": "Monthly Rent",
+          "transaction_type": "expense",
+          "amount": 12000.00,
+          "category_id": 1,
+          "category_name": "Housing",
+          "category_icon": "house",
+          "category_color": {
+            "id": 2,
+            "name": "Orange",
+            "hex_code": "#FF9800"
+          },
+          "account_id": 1,
+          "account_name": "HDFC Savings",
+          "payment_method_id": 1,
+          "payment_method_name": "HDFC Debit Card",
+          "frequency": "monthly",
+          "start_date": "2027-01-01",
+          "end_date": null,
+          "next_due_date": "2027-02-01",
+          "last_generated_date": "2027-01-01",
+          "description": "Monthly house rent",
+          "is_active": true,
+          "created_at": "2026-12-30T10:00:00",
+          "updated_at": "2027-01-01T10:00:00"
+        }
+      },
+      {
+        "name": "create_recurring_transaction",
+        "method": "POST",
+        "path": "/",
+        "request": {
+          "title": "Monthly Rent",
+          "transaction_type": "expense",
+          "amount": 12000.00,
+          "category_id": 1,
+          "account_id": 1,
+          "payment_method_id": 1,
+          "frequency": "monthly",
+          "start_date": "2027-01-01",
+          "end_date": null,
+          "next_due_date": "2027-01-01",
+          "description": "Monthly house rent"
+        },
+        "response_status": 201,
+        "response": {
+          "id": 1,
+          "title": "Monthly Rent",
+          "transaction_type": "expense",
+          "amount": 12000.00,
+          "category_id": 1,
+          "category_name": "Housing",
+          "category_icon": "house",
+          "category_color": {
+            "id": 2,
+            "name": "Orange",
+            "hex_code": "#FF9800"
+          },
+          "account_id": 1,
+          "account_name": "HDFC Savings",
+          "payment_method_id": 1,
+          "payment_method_name": "HDFC Debit Card",
+          "frequency": "monthly",
+          "start_date": "2027-01-01",
+          "end_date": null,
+          "next_due_date": "2027-01-01",
+          "last_generated_date": null,
+          "description": "Monthly house rent",
+          "is_active": true,
+          "created_at": "2026-12-30T10:00:00",
+          "updated_at": "2026-12-30T10:00:00"
+        }
+      },
+      {
+        "name": "update_recurring_transaction",
+        "method": "PUT",
+        "path": "/{recurring_transaction_id}",
+        "request": {
+          "title": "Updated Monthly Rent",
+          "amount": 13000.00,
+          "frequency": "monthly",
+          "description": "Updated rent amount"
+        },
+        "response": {
+          "id": 1,
+          "title": "Updated Monthly Rent",
+          "transaction_type": "expense",
+          "amount": 13000.00,
+          "category_id": 1,
+          "category_name": "Housing",
+          "category_icon": "house",
+          "category_color": {
+            "id": 2,
+            "name": "Orange",
+            "hex_code": "#FF9800"
+          },
+          "account_id": 1,
+          "account_name": "HDFC Savings",
+          "payment_method_id": 1,
+          "payment_method_name": "HDFC Debit Card",
+          "frequency": "monthly",
+          "start_date": "2027-01-01",
+          "end_date": null,
+          "next_due_date": "2027-02-01",
+          "last_generated_date": "2027-01-01",
+          "description": "Updated rent amount",
+          "is_active": true,
+          "created_at": "2026-12-30T10:00:00",
+          "updated_at": "2027-01-02T10:00:00"
+        }
+      },
+      {
+        "name": "update_recurring_transaction_status",
+        "method": "PATCH",
+        "path": "/{recurring_transaction_id}/status",
+        "request": {"is_active": false},
+        "response": {
+          "id": 1,
+          "title": "Monthly Rent",
+          "transaction_type": "expense",
+          "amount": 12000.00,
+          "category_id": 1,
+          "category_name": "Housing",
+          "category_icon": "house",
+          "category_color": {
+            "id": 2,
+            "name": "Orange",
+            "hex_code": "#FF9800"
+          },
+          "account_id": 1,
+          "account_name": "HDFC Savings",
+          "payment_method_id": 1,
+          "payment_method_name": "HDFC Debit Card",
+          "frequency": "monthly",
+          "start_date": "2027-01-01",
+          "end_date": null,
+          "next_due_date": "2027-02-01",
+          "last_generated_date": "2027-01-01",
+          "description": "Monthly house rent",
+          "is_active": false,
+          "created_at": "2026-12-30T10:00:00",
+          "updated_at": "2027-01-02T10:00:00"
+        }
+      },
+      {
+        "name": "delete_recurring_transaction",
+        "method": "DELETE",
+        "path": "/{recurring_transaction_id}",
+        "request": null,
+        "response_status": 204,
+        "response": null
+      }
+    ]
+  }
+]
+

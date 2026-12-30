@@ -581,3 +581,38 @@ def read_budgets(
     current_user: User = Depends(get_current_user)
 ):
     return get_budgets(db, current_user.id, year, month)
+
+
+
+
+
+
+
+
+
+
+
+
+
+1. Dashboard opening: what should happen?
+When the dashboard loads, we need to check both systems.
+
+The order matters:
+1. Recurring Transactions
+
+Generate all due transactions that haven't been generated yet.
+
+2. Budget recalculation
+
+Update budget spending snapshots affected by the generated transactions.
+
+3. Budget period synchronization
+
+Close ended budgets and create the next periods for repeating budgets.
+
+4. Load dashboard data
+
+Return the updated dashboard information.
+
+
+This avoids calculating budget snapshots before recurring transactions have been generated.

@@ -1,0 +1,1088 @@
+{
+  "title": "ExTaNo API Reference",
+  "version": "draft-1",
+  "scope": "Expense APIs through Recurring Transactions",
+  "note": "Examples are illustrative. Confirm exact service output and current router/schema alignment before treating them as contract tests.",
+  "features": [
+    {
+      "feature": "Accounts",
+      "base_path": "/api/expenses/accounts",
+      "description": "Manage financial accounts and their display options.",
+      "endpoints": [
+        {
+          "name": "List accounts",
+          "method": "GET",
+          "path": "/",
+          "purpose": "Returns account records, counts, colors, account types and currencies.",
+          "request": {
+            "query": {},
+            "body": null
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "active_count": 2,
+              "inactive_count": 1,
+              "active_accounts": [
+                {
+                  "id": 1,
+                  "name": "Cash Wallet",
+                  "account_type": "cash",
+                  "initial_amount": "5000.00",
+                  "currency": "INR",
+                  "icon": "wallet",
+                  "color_id": 1,
+                  "color": {
+                    "id": 1,
+                    "name": "Lime",
+                    "hex_code": "#E6F463"
+                  },
+                  "description": null,
+                  "is_active": true,
+                  "created_at": "2026-12-01T10:00:00Z",
+                  "updated_at": "2026-12-01T10:00:00Z",
+                  "deactivated_at": null
+                }
+              ],
+              "inactive_accounts": [],
+              "colors": [
+                {
+                  "id": 1,
+                  "name": "Lime",
+                  "hex_code": "#E6F463",
+                  "color_type": "account",
+                  "position": 1
+                }
+              ],
+              "account_types": [
+                {
+                  "label": "Cash",
+                  "value": "cash",
+                  "icon": "wallet"
+                }
+              ],
+              "currencies": [
+                {
+                  "code": "INR",
+                  "name": "Indian Rupee",
+                  "symbol": "₹"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get account",
+          "method": "GET",
+          "path": "/{account_id}",
+          "purpose": "Returns one account belonging to the authenticated user.",
+          "request": {
+            "path_params": {
+              "account_id": 1
+            },
+            "body": null
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Cash Wallet",
+              "account_type": "cash",
+              "initial_amount": "5000.00",
+              "currency": "INR",
+              "icon": "wallet",
+              "color_id": 1,
+              "color": {
+                "id": 1,
+                "name": "Lime",
+                "hex_code": "#E6F463"
+              },
+              "description": null,
+              "is_active": true,
+              "created_at": "2026-12-01T10:00:00Z",
+              "updated_at": "2026-12-01T10:00:00Z",
+              "deactivated_at": null
+            }
+          }
+        },
+        {
+          "name": "Create account",
+          "method": "POST",
+          "path": "/",
+          "purpose": "Creates an account.",
+          "request": {
+            "body": {
+              "name": "Cash Wallet",
+              "account_type": "cash",
+              "initial_amount": "5000.00",
+              "currency": "INR",
+              "icon": "wallet",
+              "color_id": 1,
+              "description": "Daily cash"
+            }
+          },
+          "response": {
+            "status": 201,
+            "body": {
+              "id": 1,
+              "name": "Cash Wallet",
+              "account_type": "cash",
+              "initial_amount": "5000.00",
+              "currency": "INR",
+              "icon": "wallet",
+              "color_id": 1,
+              "color": {
+                "id": 1,
+                "name": "Lime",
+                "hex_code": "#E6F463"
+              },
+              "description": "Daily cash",
+              "is_active": true,
+              "created_at": "2026-12-01T10:00:00Z",
+              "updated_at": "2026-12-01T10:00:00Z",
+              "deactivated_at": null
+            }
+          }
+        },
+        {
+          "name": "Update account",
+          "method": "PUT",
+          "path": "/{account_id}",
+          "purpose": "Updates supplied account fields.",
+          "request": {
+            "path_params": {
+              "account_id": 1
+            },
+            "body": {
+              "name": "Main Cash Wallet",
+              "initial_amount": "6000.00",
+              "description": "Updated cash balance"
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Main Cash Wallet",
+              "account_type": "cash",
+              "initial_amount": "6000.00",
+              "currency": "INR",
+              "icon": "wallet",
+              "color_id": 1,
+              "color": {
+                "id": 1,
+                "name": "Lime",
+                "hex_code": "#E6F463"
+              },
+              "description": "Updated cash balance",
+              "is_active": true,
+              "created_at": "2026-12-01T10:00:00Z",
+              "updated_at": "2026-12-02T10:00:00Z",
+              "deactivated_at": null
+            }
+          }
+        },
+        {
+          "name": "Change account status",
+          "method": "PATCH",
+          "path": "/{account_id}/status",
+          "purpose": "Activates or deactivates an account.",
+          "request": {
+            "path_params": {
+              "account_id": 1
+            },
+            "body": {
+              "is_active": false
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Cash Wallet",
+              "account_type": "cash",
+              "initial_amount": "5000.00",
+              "currency": "INR",
+              "icon": "wallet",
+              "color_id": 1,
+              "color": null,
+              "description": null,
+              "is_active": false,
+              "created_at": "2026-12-01T10:00:00Z",
+              "updated_at": "2026-12-02T10:00:00Z",
+              "deactivated_at": "2026-12-02T10:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "feature": "Categories",
+      "base_path": "/api/expenses/categories",
+      "description": "Manage expense and income categories and retrieve category color options.",
+      "endpoints": [
+        {
+          "name": "List categories",
+          "method": "GET",
+          "path": "/",
+          "purpose": "Returns the user's categories.",
+          "request": {
+            "query": {},
+            "body": null
+          },
+          "response": {
+            "status": 200,
+            "body": [
+              {
+                "id": 1,
+                "name": "Food",
+                "category_type": "expense",
+                "icon": "utensils",
+                "color_id": 2,
+                "parent_id": null,
+                "description": null,
+                "is_active": true,
+                "created_at": "2026-12-01T10:00:00Z",
+                "updated_at": "2026-12-01T10:00:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "name": "List category colors",
+          "method": "GET",
+          "path": "/colors",
+          "purpose": "Returns available category colors.",
+          "request": {
+            "query": {},
+            "body": null
+          },
+          "response": {
+            "status": 200,
+            "body": [
+              {
+                "id": 2,
+                "name": "Lavender",
+                "hex_code": "#E3C2EB",
+                "color_type": "category",
+                "position": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get category",
+          "method": "GET",
+          "path": "/{category_id}",
+          "purpose": "Returns one category belonging to the authenticated user.",
+          "request": {
+            "path_params": {
+              "category_id": 1
+            },
+            "body": null
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Food",
+              "category_type": "expense",
+              "icon": "utensils",
+              "color_id": 2,
+              "parent_id": null,
+              "description": null,
+              "is_active": true,
+              "created_at": "2026-12-01T10:00:00Z",
+              "updated_at": "2026-12-01T10:00:00Z"
+            }
+          }
+        },
+        {
+          "name": "Create category",
+          "method": "POST",
+          "path": "/",
+          "purpose": "Creates an expense or income category.",
+          "request": {
+            "body": {
+              "name": "Food",
+              "category_type": "expense",
+              "icon": "utensils",
+              "color_id": 2,
+              "parent_id": null,
+              "description": "Food and dining"
+            }
+          },
+          "response": {
+            "status": 201,
+            "body": {
+              "id": 1,
+              "name": "Food",
+              "category_type": "expense",
+              "icon": "utensils",
+              "color_id": 2,
+              "parent_id": null,
+              "description": "Food and dining",
+              "is_active": true,
+              "created_at": "2026-12-01T10:00:00Z",
+              "updated_at": "2026-12-01T10:00:00Z"
+            }
+          }
+        },
+        {
+          "name": "Update category",
+          "method": "PUT",
+          "path": "/{category_id}",
+          "purpose": "Updates supplied category fields.",
+          "request": {
+            "path_params": {
+              "category_id": 1
+            },
+            "body": {
+              "name": "Food & Dining",
+              "icon": "utensils",
+              "color_id": 2,
+              "description": "Meals and groceries"
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Food & Dining",
+              "category_type": "expense",
+              "icon": "utensils",
+              "color_id": 2,
+              "parent_id": null,
+              "description": "Meals and groceries",
+              "is_active": true,
+              "created_at": "2026-12-01T10:00:00Z",
+              "updated_at": "2026-12-02T10:00:00Z"
+            }
+          }
+        },
+        {
+          "name": "Change category status",
+          "method": "PATCH",
+          "path": "/{category_id}/status",
+          "purpose": "Activates or deactivates a category.",
+          "request": {
+            "path_params": {
+              "category_id": 1
+            },
+            "body": {
+              "is_active": false
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "Food",
+              "category_type": "expense",
+              "icon": "utensils",
+              "color_id": 2,
+              "parent_id": null,
+              "description": null,
+              "is_active": false,
+              "created_at": "2026-12-01T10:00:00Z",
+              "updated_at": "2026-12-02T10:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "feature": "Budget Limits",
+      "base_path": "/api/expenses/budgets",
+      "description": "Manage budget periods, category allocations, and repeating budget series.",
+      "endpoints": [
+        {
+          "name": "List budgets",
+          "method": "GET",
+          "path": "/",
+          "purpose": "Returns the budget list, yearly timeline and status counts.",
+          "request": {
+            "query": {},
+            "body": null
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "year": 2027,
+              "selected_month": null,
+              "timeline": [
+                {
+                  "month": 1,
+                  "label": "Jan",
+                  "budget_count": 1,
+                  "active_count": 0,
+                  "inactive_count": 0,
+                  "closed_count": 1
+                }
+              ],
+              "budgets": [
+                {
+                  "id": 10,
+                  "parent_budget_id": null,
+                  "name": "January Budget",
+                  "amount": "20000.00",
+                  "period_type": "monthly",
+                  "start_date": "2027-01-01",
+                  "end_date": "2027-01-31",
+                  "repeat": true,
+                  "spent_amount": "7000.00",
+                  "remaining_amount": "13000.00",
+                  "is_closed": true,
+                  "closed_at": "2027-02-01T00:00:00Z",
+                  "description": null,
+                  "is_active": true,
+                  "created_at": "2027-01-01T08:00:00Z",
+                  "updated_at": "2027-02-01T00:00:00Z",
+                  "categories": [
+                    {
+                      "id": 20,
+                      "category_id": 1,
+                      "category": {
+                        "id": 1,
+                        "name": "Food",
+                        "category_type": "expense",
+                        "icon": "utensils",
+                        "color_id": 2,
+                        "color": {
+                          "id": 2,
+                          "name": "Lavender",
+                          "hex_code": "#E3C2EB"
+                        },
+                        "parent_id": null,
+                        "description": null,
+                        "is_active": true,
+                        "created_at": "2026-12-01T10:00:00Z",
+                        "updated_at": "2026-12-01T10:00:00Z"
+                      },
+                      "allocated_amount": "8000.00",
+                      "spent_amount": "3000.00"
+                    }
+                  ]
+                }
+              ],
+              "active_count": 0,
+              "inactive_count": 0,
+              "closed_count": 1
+            }
+          }
+        },
+        {
+          "name": "Get budget",
+          "method": "GET",
+          "path": "/{budget_id}",
+          "purpose": "Returns one budget and its category allocations.",
+          "request": {
+            "path_params": {
+              "budget_id": 10
+            },
+            "body": null
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 10,
+              "parent_budget_id": null,
+              "name": "January Budget",
+              "amount": "20000.00",
+              "period_type": "monthly",
+              "start_date": "2027-01-01",
+              "end_date": "2027-01-31",
+              "repeat": true,
+              "spent_amount": "7000.00",
+              "remaining_amount": "13000.00",
+              "is_closed": true,
+              "closed_at": "2027-02-01T00:00:00Z",
+              "description": null,
+              "is_active": true,
+              "created_at": "2027-01-01T08:00:00Z",
+              "updated_at": "2027-02-01T00:00:00Z",
+              "categories": []
+            }
+          }
+        },
+        {
+          "name": "Create budget",
+          "method": "POST",
+          "path": "/",
+          "purpose": "Creates a budget and its category allocations.",
+          "request": {
+            "body": {
+              "name": "January Budget",
+              "amount": "20000.00",
+              "period_type": "monthly",
+              "start_date": "2027-01-01",
+              "end_date": "2027-01-31",
+              "repeat": true,
+              "parent_budget_id": null,
+              "description": "Monthly spending limit",
+              "categories": [
+                {
+                  "category_id": 1,
+                  "allocated_amount": "8000.00"
+                },
+                {
+                  "category_id": 2,
+                  "allocated_amount": "12000.00"
+                }
+              ]
+            }
+          },
+          "response": {
+            "status": 201,
+            "body": {
+              "id": 10,
+              "parent_budget_id": null,
+              "name": "January Budget",
+              "amount": "20000.00",
+              "period_type": "monthly",
+              "start_date": "2027-01-01",
+              "end_date": "2027-01-31",
+              "repeat": true,
+              "spent_amount": "0.00",
+              "remaining_amount": "20000.00",
+              "is_closed": false,
+              "closed_at": null,
+              "description": "Monthly spending limit",
+              "is_active": true,
+              "created_at": "2027-01-01T08:00:00Z",
+              "updated_at": "2027-01-01T08:00:00Z",
+              "categories": []
+            }
+          }
+        },
+        {
+          "name": "Update budget",
+          "method": "PUT",
+          "path": "/{budget_id}",
+          "purpose": "Updates budget settings and replaces submitted category allocations.",
+          "request": {
+            "path_params": {
+              "budget_id": 10
+            },
+            "body": {
+              "name": "January Household Budget",
+              "amount": "22000.00",
+              "categories": [
+                {
+                  "category_id": 1,
+                  "allocated_amount": "9000.00"
+                },
+                {
+                  "category_id": 2,
+                  "allocated_amount": "13000.00"
+                }
+              ]
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 10,
+              "parent_budget_id": null,
+              "name": "January Household Budget",
+              "amount": "22000.00",
+              "period_type": "monthly",
+              "start_date": "2027-01-01",
+              "end_date": "2027-01-31",
+              "repeat": true,
+              "spent_amount": "7000.00",
+              "remaining_amount": "15000.00",
+              "is_closed": false,
+              "closed_at": null,
+              "description": "Monthly spending limit",
+              "is_active": true,
+              "created_at": "2027-01-01T08:00:00Z",
+              "updated_at": "2027-01-02T08:00:00Z",
+              "categories": []
+            }
+          }
+        },
+        {
+          "name": "Change budget status",
+          "method": "PATCH",
+          "path": "/{budget_id}/status",
+          "purpose": "Activates or deactivates an open budget.",
+          "request": {
+            "path_params": {
+              "budget_id": 10
+            },
+            "body": {
+              "is_active": false
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 10,
+              "parent_budget_id": null,
+              "name": "January Budget",
+              "amount": "20000.00",
+              "period_type": "monthly",
+              "start_date": "2027-01-01",
+              "end_date": "2027-01-31",
+              "repeat": true,
+              "spent_amount": "7000.00",
+              "remaining_amount": "13000.00",
+              "is_closed": false,
+              "closed_at": null,
+              "description": null,
+              "is_active": false,
+              "created_at": "2027-01-01T08:00:00Z",
+              "updated_at": "2027-01-02T08:00:00Z",
+              "categories": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "feature": "Payment Methods",
+      "base_path": "/api/expenses/payment-methods",
+      "description": "Manage payment methods and optional linked accounts.",
+      "endpoints": [
+        {
+          "name": "List payment methods",
+          "method": "GET",
+          "path": "/",
+          "purpose": "Returns the user's payment methods.",
+          "request": {
+            "query": {},
+            "body": null
+          },
+          "response": {
+            "status": 200,
+            "body": [
+              {
+                "id": 1,
+                "name": "UPI",
+                "method_type": "upi",
+                "account_id": 1,
+                "account_name": "Main Bank",
+                "description": "Daily UPI payments",
+                "is_active": true,
+                "created_at": "2026-12-01T10:00:00Z",
+                "updated_at": "2026-12-01T10:00:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get payment method",
+          "method": "GET",
+          "path": "/{payment_method_id}",
+          "purpose": "Returns one payment method.",
+          "request": {
+            "path_params": {
+              "payment_method_id": 1
+            },
+            "body": null
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "UPI",
+              "method_type": "upi",
+              "account_id": 1,
+              "account_name": "Main Bank",
+              "description": "Daily UPI payments",
+              "is_active": true,
+              "created_at": "2026-12-01T10:00:00Z",
+              "updated_at": "2026-12-01T10:00:00Z"
+            }
+          }
+        },
+        {
+          "name": "Create payment method",
+          "method": "POST",
+          "path": "/",
+          "purpose": "Creates a payment method.",
+          "request": {
+            "body": {
+              "name": "UPI",
+              "method_type": "upi",
+              "account_id": 1,
+              "description": "Daily UPI payments"
+            }
+          },
+          "response": {
+            "status": 201,
+            "body": {
+              "id": 1,
+              "name": "UPI",
+              "method_type": "upi",
+              "account_id": 1,
+              "account_name": "Main Bank",
+              "description": "Daily UPI payments",
+              "is_active": true,
+              "created_at": "2026-12-01T10:00:00Z",
+              "updated_at": "2026-12-01T10:00:00Z"
+            }
+          }
+        },
+        {
+          "name": "Update payment method",
+          "method": "PUT",
+          "path": "/{payment_method_id}",
+          "purpose": "Updates supplied payment method fields.",
+          "request": {
+            "path_params": {
+              "payment_method_id": 1
+            },
+            "body": {
+              "name": "UPI Payments",
+              "account_id": 1,
+              "description": "Updated description"
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "UPI Payments",
+              "method_type": "upi",
+              "account_id": 1,
+              "account_name": "Main Bank",
+              "description": "Updated description",
+              "is_active": true,
+              "created_at": "2026-12-01T10:00:00Z",
+              "updated_at": "2026-12-02T10:00:00Z"
+            }
+          }
+        },
+        {
+          "name": "Change payment method status",
+          "method": "PATCH",
+          "path": "/{payment_method_id}/status",
+          "purpose": "Activates or deactivates a payment method.",
+          "request": {
+            "path_params": {
+              "payment_method_id": 1
+            },
+            "body": {
+              "is_active": false
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 1,
+              "name": "UPI",
+              "method_type": "upi",
+              "account_id": 1,
+              "account_name": "Main Bank",
+              "description": null,
+              "is_active": false,
+              "created_at": "2026-12-01T10:00:00Z",
+              "updated_at": "2026-12-02T10:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "feature": "Recurring Transactions",
+      "base_path": "/api/expenses/recurring-transactions",
+      "description": "Manage rules that generate ordinary transactions on a schedule.",
+      "endpoints": [
+        {
+          "name": "List recurring transactions",
+          "method": "GET",
+          "path": "/",
+          "purpose": "Returns all recurring transaction rules.",
+          "request": {
+            "query": {},
+            "body": null
+          },
+          "response": {
+            "status": 200,
+            "body": [
+              {
+                "id": 5,
+                "title": "Monthly Rent",
+                "transaction_type": "expense",
+                "amount": "12000.00",
+                "category_id": 3,
+                "category_name": "Housing",
+                "category_icon": "house",
+                "category_color": {
+                  "id": 3,
+                  "name": "Blue",
+                  "hex_code": "#6AA9FF"
+                },
+                "account_id": 1,
+                "account_name": "Main Bank",
+                "payment_method_id": 1,
+                "payment_method_name": "UPI",
+                "frequency": "monthly",
+                "start_date": "2026-12-01",
+                "end_date": null,
+                "next_due_date": "2027-01-01",
+                "last_generated_date": "2026-12-01",
+                "description": "House rent",
+                "is_active": true,
+                "created_at": "2026-12-01T10:00:00Z",
+                "updated_at": "2026-12-01T10:00:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get recurring transaction",
+          "method": "GET",
+          "path": "/{recurring_transaction_id}",
+          "purpose": "Returns one recurring transaction rule.",
+          "request": {
+            "path_params": {
+              "recurring_transaction_id": 5
+            },
+            "body": null
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 5,
+              "title": "Monthly Rent",
+              "transaction_type": "expense",
+              "amount": "12000.00",
+              "category_id": 3,
+              "category_name": "Housing",
+              "category_icon": "house",
+              "category_color": {
+                "id": 3,
+                "name": "Blue",
+                "hex_code": "#6AA9FF"
+              },
+              "account_id": 1,
+              "account_name": "Main Bank",
+              "payment_method_id": 1,
+              "payment_method_name": "UPI",
+              "frequency": "monthly",
+              "start_date": "2026-12-01",
+              "end_date": null,
+              "next_due_date": "2027-01-01",
+              "last_generated_date": "2026-12-01",
+              "description": "House rent",
+              "is_active": true,
+              "created_at": "2026-12-01T10:00:00Z",
+              "updated_at": "2026-12-01T10:00:00Z"
+            }
+          }
+        },
+        {
+          "name": "Create recurring transaction",
+          "method": "POST",
+          "path": "/",
+          "purpose": "Creates a recurring transaction rule.",
+          "request": {
+            "body": {
+              "title": "Monthly Rent",
+              "transaction_type": "expense",
+              "amount": "12000.00",
+              "category_id": 3,
+              "account_id": 1,
+              "payment_method_id": 1,
+              "frequency": "monthly",
+              "start_date": "2026-12-01",
+              "end_date": null,
+              "next_due_date": "2026-12-01",
+              "description": "House rent"
+            }
+          },
+          "response": {
+            "status": 201,
+            "body": {
+              "id": 5,
+              "title": "Monthly Rent",
+              "transaction_type": "expense",
+              "amount": "12000.00",
+              "category_id": 3,
+              "category_name": "Housing",
+              "category_icon": "house",
+              "category_color": {
+                "id": 3,
+                "name": "Blue",
+                "hex_code": "#6AA9FF"
+              },
+              "account_id": 1,
+              "account_name": "Main Bank",
+              "payment_method_id": 1,
+              "payment_method_name": "UPI",
+              "frequency": "monthly",
+              "start_date": "2026-12-01",
+              "end_date": null,
+              "next_due_date": "2026-12-01",
+              "last_generated_date": null,
+              "description": "House rent",
+              "is_active": true,
+              "created_at": "2026-12-01T10:00:00Z",
+              "updated_at": "2026-12-01T10:00:00Z"
+            }
+          }
+        },
+        {
+          "name": "Update recurring transaction",
+          "method": "PUT",
+          "path": "/{recurring_transaction_id}",
+          "purpose": "Updates supplied recurring rule fields.",
+          "request": {
+            "path_params": {
+              "recurring_transaction_id": 5
+            },
+            "body": {
+              "amount": "12500.00",
+              "frequency": "monthly",
+              "next_due_date": "2027-01-01"
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 5,
+              "title": "Monthly Rent",
+              "transaction_type": "expense",
+              "amount": "12500.00",
+              "category_id": 3,
+              "category_name": "Housing",
+              "category_icon": "house",
+              "category_color": {
+                "id": 3,
+                "name": "Blue",
+                "hex_code": "#6AA9FF"
+              },
+              "account_id": 1,
+              "account_name": "Main Bank",
+              "payment_method_id": 1,
+              "payment_method_name": "UPI",
+              "frequency": "monthly",
+              "start_date": "2026-12-01",
+              "end_date": null,
+              "next_due_date": "2027-01-01",
+              "last_generated_date": "2026-12-01",
+              "description": "House rent",
+              "is_active": true,
+              "created_at": "2026-12-01T10:00:00Z",
+              "updated_at": "2026-12-02T10:00:00Z"
+            }
+          }
+        },
+        {
+          "name": "Change recurring transaction status",
+          "method": "PATCH",
+          "path": "/{recurring_transaction_id}/status",
+          "purpose": "Activates or deactivates a recurring rule.",
+          "request": {
+            "path_params": {
+              "recurring_transaction_id": 5
+            },
+            "body": {
+              "is_active": false
+            }
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "id": 5,
+              "title": "Monthly Rent",
+              "transaction_type": "expense",
+              "amount": "12000.00",
+              "category_id": 3,
+              "category_name": "Housing",
+              "category_icon": "house",
+              "category_color": {
+                "id": 3,
+                "name": "Blue",
+                "hex_code": "#6AA9FF"
+              },
+              "account_id": 1,
+              "account_name": "Main Bank",
+              "payment_method_id": 1,
+              "payment_method_name": "UPI",
+              "frequency": "monthly",
+              "start_date": "2026-12-01",
+              "end_date": null,
+              "next_due_date": "2027-01-01",
+              "last_generated_date": "2026-12-01",
+              "description": "House rent",
+              "is_active": false,
+              "created_at": "2026-12-01T10:00:00Z",
+              "updated_at": "2026-12-02T10:00:00Z"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+
+
+
+
+
+
+
+
+
+
+
+
+I want to add a new feature to our existing ExTaNo API Reference HTML.
+
+Generate **only the new feature object** that I can directly copy and paste into the existing `DATA.features` array.
+
+Requirements:
+1. Follow the exact existing structure: `feature`, `base_path`, `description`, and `endpoints`.
+2. Include all relevant endpoints with their HTTP methods, paths, purposes, request examples and response examples.
+3. Use the actual Pydantic schemas and router code I provide as the source of truth.
+4. Include only fields that actually exist in the schemas/responses. Do not invent fields or assume response structures.
+5. Use realistic example values and maintain consistency between related request and response examples.
+6. Format the output as readable, pretty-printed JSON with proper indentation.
+7. Avoid unnecessary line breaks. Keep simple values and expressions compact.
+8. Do not provide the complete HTML, the existing DATA object, or unrelated features.
+9. Do not include explanations or Markdown comments inside the JSON.
+
+**Output only the new feature object**, ready to paste as the next item inside `DATA.features`.
+
+
+
+
+
+
+const DATA = {
+  "title": "ExTaNo API Reference",
+  "version": "draft-1",
+  "scope": "Expense APIs through Recurring Transactions",
+  "note": "API reference examples.",
+  "features": [
+    {
+      "feature": "Accounts",
+      "base_path": "/api/expenses/accounts",
+      "description": "Manage financial accounts.",
+      "endpoints": [
+        {
+          "name": "List accounts",
+          "method": "GET",
+          "path": "/",
+          "purpose": "Returns the user's accounts.",
+          "request": {
+            "query": {},
+            "body": null
+          },
+          "response": {
+            "status": 200,
+            "body": {
+              "active_count": 1,
+              "inactive_count": 0,
+              "active_accounts": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+};

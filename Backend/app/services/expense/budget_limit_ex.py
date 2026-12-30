@@ -1,4 +1,3 @@
-
 import calendar
 from datetime import date
 from decimal import Decimal
@@ -9,10 +8,7 @@ from app.models.core import ColorPalette
 from app.models.expense import Budget, BudgetCategory, Category
 from app.schemas.expense import BudgetCreate, BudgetUpdate
 from app.utils.enums import CategoryType
-from app.services.expense.budget_calculation_ex import (
-    _compute_spent_by_category,
-    sync_ended_budgets
-)
+from app.services.expense.budget_calculation_ex import (_compute_spent_by_category, sync_ended_budgets)
 
 
 # BUDGET HELPERS
